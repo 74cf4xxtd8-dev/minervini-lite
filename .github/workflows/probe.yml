@@ -1,0 +1,35 @@
+name: c1-probe
+
+# C1 접속 시험: 공개 데이터만 읽는다(키·토큰 없음). 결과는 실행 요약과 artifact로 남는다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [c1-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Tests
+        run: python -m pytest tests -q
+      - name: Probe (sample + 2-year seed)
+        run: python -m minervini.probe --seed seed_prices.csv.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c1-probe
+          path: |
+            probe_result.json
+            seed_prices.csv.gz
+          if-no-files-found: ignore
+          retention-days: 30
