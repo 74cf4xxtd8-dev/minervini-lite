@@ -1,0 +1,5 @@
+finance-datareader==0.9.110
+pandas>=2.2,<3
+numpy>=1.26
+requests>=2.31
+pytest>=8
