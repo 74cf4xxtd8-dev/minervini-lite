@@ -1,0 +1,325 @@
+"""매일 장 마감 후 배치. 수집 → 지표·게이트 → A/C 후보 → 모의 계좌 재생 → 기록·현황 페이지·텔레그램.
+
+모든 계산은 고정 시작일(DATA_START)부터 다시 한다. 따라서 실행이 빠지거나 두 번 돌아도 결과가 같다.
+
+사용:
+    python -m minervini.daily --ledger ledger --site site          # 평소
+    python -m minervini.daily --force                              # 이미 처리한 날도 다시
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from minervini import collect, config as K, ftd, report
+from minervini.indicators import Panel, compute
+from minervini.portfolio import max_drawdown, nav_series, replay
+from minervini.trades import arrays, c_orders, candidates_a, candidates_c
+from minervini.universe import common_stocks
+
+KST = dt.timezone(dt.timedelta(hours=9))
+PAGE_URL = "https://74cf4xxtd8-dev.github.io/minervini-lite/"
+LAST_SCHEDULE = "13 12 * * 1-5"   # 마지막 재시도(21:13 KST)
+
+
+def build_panel(long: pd.DataFrame) -> Panel:
+    """긴 표 → 넓은 표. 종목 수가 너무 적은 날짜(휴장일 잡음)는 뺀다."""
+    w = {k: long.pivot(index="date", columns="code", values=k).sort_index() for k in
+         ["open", "high", "low", "close", "volume"]}
+    cnt = w["close"].notna().sum(axis=1)
+    keep = cnt >= 0.5 * cnt.max()
+    w = {k: v.loc[keep].astype(float) for k, v in w.items()}
+    return Panel(w["open"], w["high"], w["low"], w["close"], w["volume"])
+
+
+def drop_unfinished_today(p: Panel, now: dt.datetime) -> Panel:
+    """장중에 수동 실행하면 오늘 막대가 미완성이므로 뺀다(15:45 KST 전)."""
+    today = now.strftime("%Y-%m-%d")
+    if p.dates[-1] == today and now.time() < dt.time(15, 45):
+        sl = slice(None, -1)
+        return Panel(p.open.iloc[sl], p.high.iloc[sl], p.low.iloc[sl], p.close.iloc[sl], p.volume.iloc[sl])
+    return p
+
+
+def coverage(p: Panel) -> float:
+    if len(p.dates) < 2:
+        return 0.0
+    a = p.close.iloc[-1].notna().sum()
+    b = p.close.iloc[-2].notna().sum()
+    return float(a / b) if b else 0.0
+
+
+def _days_between(i: int, j: int) -> int:
+    return j - i
+
+
+def account_view(acc, res, nav_rows, p, f, names, dates, n, start_idx):
+    close = f.close.values
+    code_ix = {c: k for k, c in enumerate(p.codes)}
+    holdings, closed = [], []
+    for pos in res.positions:
+        t = pos.trade
+        name = names.get(t.code, t.code)
+        if t.status == "closed":
+            closed.append({"name": name, "code": t.code, "entry_date": dates[t.entry_idx], "exit_date": dates[t.exit_idx],
+                           "ret": t.ret, "reason": t.reason, "pnl": pos.pnl, "exit_idx": t.exit_idx,
+                           "entry_px": t.entry_px, "exit_px": t.exit_px, "amount": pos.amount, "half": t.half_idx is not None})
+        else:
+            j = code_ix[t.code]
+            col = close[: n, j]
+            valid = np.where(~np.isnan(col))[0]
+            li = int(valid[-1]) if len(valid) else t.entry_idx
+            px = float(col[li])
+            holdings.append({"name": name, "code": t.code, "entry_date": dates[t.entry_idx], "entry_px": t.entry_px,
+                             "last_px": px, "mark": t.mark(px, n - 1), "half": t.half_idx is not None,
+                             "stop": t.stop, "days": _days_between(t.entry_idx, n - 1), "amount": pos.amount,
+                             "stale": li < n - 1})
+    closed.sort(key=lambda x: x["exit_idx"], reverse=True)
+    navs = [r["nav"] for r in nav_rows]
+    last = nav_rows[-1] if nav_rows else {"nav": K.CAPITAL, "n_open": 0, "exposure": 0.0}
+    rets = [c["ret"] for c in closed]
+    last20 = sorted(closed, key=lambda x: x["exit_idx"])[-K.WIN_N:]
+    wr = float(np.mean([c["ret"] > 0 for c in last20])) if len(last20) >= K.WIN_N else 0.0
+    cushion = sum(c["pnl"] for c in last20) if last20 else 0.0
+    return {
+        "nav": last["nav"], "total_ret": last["nav"] / K.CAPITAL - 1, "mdd": max_drawdown(navs) if navs else 0.0,
+        "n_open": len(holdings), "exposure": last.get("exposure", 0.0), "n_closed": len(closed),
+        "win_rate": float(np.mean([r > 0 for r in rets])) if rets else None,
+        "next_size": K.SIZE_BIG if (wr >= K.WIN_RATE and cushion > 0) else K.SIZE_SMALL,
+        "holdings": sorted(holdings, key=lambda x: x["entry_date"]), "recent_closed": closed[:20],
+        "all_closed": closed,
+    }
+
+
+def compare_previous(ledger: Path, acc: str, new_closed: list[dict], as_of: str) -> int:
+    """이전 기록과 비교: 기준일 이전 청산 거래가 달라졌는지(데이터 수정 감지)."""
+    f = ledger / acc / "trades.csv"
+    if not f.exists():
+        return 0
+    old = pd.read_csv(f, dtype=str)
+    old = old[(old["status"] == "closed") & (old["exit_date"] < as_of)]
+    key = lambda d: (d["code"], d["entry_date"], d["exit_date"], f"{float(d['ret']):.4f}")
+    a = {key(r) for _, r in old.iterrows()}
+    b = {key({**c, "ret": c["ret"]}) for c in new_closed if c["exit_date"] < as_of}
+    return len(a ^ b)
+
+
+def write_ledger(ledger: Path, acc: str, view: dict, nav_rows: list, dates):
+    d = ledger / acc
+    d.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for c in sorted(view["all_closed"], key=lambda x: (x["entry_date"], x["code"])):
+        rows.append({"status": "closed", "code": c["code"], "name": c["name"], "entry_date": c["entry_date"],
+                     "entry_px": round(c["entry_px"], 2), "amount": round(c["amount"]), "half": c["half"],
+                     "exit_date": c["exit_date"], "exit_px": round(c["exit_px"], 2), "ret": round(c["ret"], 6),
+                     "pnl": round(c["pnl"]), "reason": c["reason"]})
+    for h in view["holdings"]:
+        rows.append({"status": "open", "code": h["code"], "name": h["name"], "entry_date": h["entry_date"],
+                     "entry_px": round(h["entry_px"], 2), "amount": round(h["amount"]), "half": h["half"],
+                     "exit_date": "", "exit_px": "", "ret": round(h["mark"], 6), "pnl": "", "reason": ""})
+    cols = ["status", "code", "name", "entry_date", "entry_px", "amount", "half", "exit_date", "exit_px", "ret", "pnl", "reason"]
+    pd.DataFrame(rows, columns=cols).to_csv(d / "trades.csv", index=False)
+    pd.DataFrame([{"date": dates[r["idx"]], "nav": round(r["nav"]), "realized": round(r["realized"]),
+                   "unrealized": round(r["unrealized"]), "n_open": r["n_open"], "exposure": round(r["exposure"], 4)}
+                  for r in nav_rows], columns=["date", "nav", "realized", "unrealized", "n_open", "exposure"]
+                 ).to_csv(d / "nav.csv", index=False)
+
+
+def send_telegram(text: str) -> str:
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat:
+        return "skipped(no secrets)"
+    import requests
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                          data={"chat_id": chat, "text": text, "disable_web_page_preview": "true"}, timeout=20)
+        return f"sent({r.status_code})"
+    except Exception as e:  # 알림 실패가 배치를 멈추지 않게
+        return f"failed({type(e).__name__})"
+
+
+def set_output(key: str, val: str):
+    f = os.environ.get("GITHUB_OUTPUT")
+    if f:
+        with open(f, "a", encoding="utf-8") as fh:
+            fh.write(f"{key}={val}\n")
+
+
+def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str | None,
+        fetch_listing=collect.listing, fetch_index=collect.index_daily, fetch_many=collect.fetch_many) -> dict:
+    lst = fetch_listing()
+    cs = common_stocks(lst)
+    names = dict(zip(cs["Code"], cs["Name"]))
+    codes = cs["Code"].tolist()
+
+    last_file = ledger / "last_date.txt"
+    last_done = last_file.read_text().strip() if last_file.exists() else ""
+    if last_done and not force:
+        # 대표 종목 하나로 새 거래일이 있는지 먼저 본다(없으면 전 종목 수집을 건너뜀)
+        pc = "005930" if "005930" in codes else codes[0]
+        probe = fetch_many([pc], (now - dt.timedelta(days=14)).strftime("%Y-%m-%d"))
+        if pc in probe.frames and len(probe.frames[pc]):
+            pd_ = [str(x)[:10] for x in probe.frames[pc].index]
+            latest = pd_[-1]
+            if latest == now.strftime("%Y-%m-%d") and now.time() < dt.time(15, 45):
+                latest = pd_[-2] if len(pd_) > 1 else latest
+            if latest <= last_done:
+                return {"status": "already_done", "as_of": latest}
+
+    r = fetch_many(codes, K.DATA_START)
+    fail_ratio = len(r.failed) / max(1, len(codes))
+    if fail_ratio > 0.02:
+        msg = f"일봉 수집 실패 {len(r.failed)}/{len(codes)}종목 — 오늘은 처리하지 않음"
+        return {"status": "data_incomplete", "message": msg, "notify": schedule == LAST_SCHEDULE}
+    p = build_panel(collect.to_long(r.frames))
+    p = drop_unfinished_today(p, now)
+    as_of = p.dates[-1]
+    cov = coverage(p)
+    if cov < K.MIN_COVERAGE:
+        msg = f"{as_of} 데이터가 {cov * 100:.0f}%만 들어옴 — 오늘은 처리하지 않음"
+        return {"status": "data_incomplete", "message": msg, "notify": schedule == LAST_SCHEDULE}
+
+    if as_of <= last_done and not force:
+        return {"status": "already_done", "as_of": as_of}
+
+    f = compute(p)
+    a = arrays(p, f)
+    dates = list(p.dates)
+    n = len(dates)
+    start_idx = next((i for i, d in enumerate(dates) if d >= K.PAPER_START), n)
+
+    cands = {"A": candidates_a(p, f, a, start_idx), "C": candidates_c(p, f, a)}
+    code_ix = {c: k for k, c in enumerate(p.codes)}
+    views, nav_rows_all, results = {}, {}, {}
+    for acc, cl in cands.items():
+        res = replay(cl, start_idx)
+        rows = nav_series(res, f.close.values, code_ix, start_idx, n)
+        results[acc], nav_rows_all[acc] = res, rows
+        views[acc] = account_view(acc, res, rows, p, f, names, dates, n, start_idx)
+
+    warnings = []
+    for acc in views:
+        changed = compare_previous(ledger, acc, views[acc]["all_closed"], as_of)
+        if changed:
+            warnings.append(f"{acc} 계좌: 이전 기록과 다른 과거 청산 {changed}건(가격 데이터 수정으로 보임)")
+        stale = [h["name"] for h in views[acc]["holdings"] if h["stale"]]
+        if stale:
+            warnings.append(f"{acc} 보유 중 오늘 시세 없는 종목: {', '.join(stale[:5])}(거래정지 가능성)")
+
+    # 오늘 일어난 일
+    events = []
+    taken_ids = {acc: {id(pos.trade) for pos in results[acc].positions} for acc in results}
+    for acc in results:
+        for pos in results[acc].positions:
+            t = pos.trade
+            nm = names.get(t.code, t.code)
+            if t.entry_idx == n - 1:
+                events.append({"account": acc, "kind": "entry", "name": nm, "code": t.code, "what": "신규 진입",
+                               "price": t.entry_px, "ret": None})
+            if t.half_idx == n - 1:
+                events.append({"account": acc, "kind": "half", "name": nm, "code": t.code, "what": "+12% 절반 익절",
+                               "price": t.entry_px * (1 + t.r1), "ret": t.r1})
+            if t.status == "closed" and t.exit_idx == n - 1:
+                events.append({"account": acc, "kind": "exit", "name": nm, "code": t.code,
+                               "what": "청산(" + report.REASON.get(t.reason, t.reason) + ")",
+                               "price": t.exit_px, "ret": t.ret})
+
+    # A 오늘 신호와 처리 결과
+    a_signals = []
+    for t in cands["A"]:
+        if t.entry_idx != n - 1:
+            continue
+        if id(t) in taken_ids["A"]:
+            skip = ""
+        elif n - 1 < start_idx:
+            skip = "모의 시작 전"
+        elif not t.gate:
+            skip = "게이트 닫힘"
+        else:
+            skip = "자리 없음·보유 중"
+        a_signals.append({"name": names.get(t.code, t.code), "code": t.code, "close": t.entry_px, "rs": t.rs,
+                          "taken": id(t) in taken_ids["A"], "skip": skip})
+    a_signals.sort(key=lambda s: -s["rs"])
+
+    orders = []
+    closes = f.close.values[n - 1]
+    for j, piv, rs in c_orders(f, n - 1):
+        code = p.codes[j]
+        orders.append({"name": names.get(code, code), "code": code, "close": float(closes[j]), "pivot": piv,
+                       "limit": piv * (1 + K.GAP_LIMIT), "gap_to_pivot": piv / closes[j] - 1, "rs": rs})
+
+    gate_today = {"open": bool(f.gate_open.iloc[-1]), "nh_pct": float(f.nh_pct.iloc[-1]),
+                  "breadth": float(f.breadth.iloc[-1])}
+    gate_hist = [{"date": d, "nh_pct": float(f.nh_pct.loc[d]), "breadth": float(f.breadth.loc[d]),
+                  "open": bool(f.gate_open.loc[d])} for d in dates[-20:]][::-1]
+
+    ftd_states = {}
+    for sym, name in [("KS11", "코스피"), ("KQ11", "코스닥")]:
+        try:
+            ftd_states[name] = ftd.state(fetch_index(sym, K.DATA_START))
+        except Exception as e:
+            ftd_states[name] = {"in_correction": False, "last_ftd": None, "error": type(e).__name__}
+
+    ctx = {
+        "as_of": as_of, "generated": now.strftime("%Y-%m-%d %H:%M KST"), "gate": gate_today,
+        "ftd": ftd_states, "warnings": warnings, "events": events, "a_signals": a_signals, "c_orders": orders,
+        "gate_history": gate_hist,
+        "accounts": {acc: {k: v for k, v in views[acc].items() if k != "all_closed"} for acc in views},
+        "nav_series": {acc: [(dates[r["idx"]], r["nav"]) for r in nav_rows_all[acc]] for acc in nav_rows_all},
+        "universe": len(codes), "coverage": cov,
+    }
+
+    # 기록
+    ledger.mkdir(parents=True, exist_ok=True)
+    for acc in views:
+        write_ledger(ledger, acc, views[acc], nav_rows_all[acc], dates)
+    pd.DataFrame(orders, columns=["name", "code", "close", "pivot", "limit", "gap_to_pivot", "rs"]).round(4).to_csv(
+        ledger / "c_orders_next.csv", index=False)
+    summary = {k: ctx[k] for k in ["as_of", "generated", "gate", "ftd", "warnings", "universe", "coverage"]}
+    summary["accounts"] = {acc: {k: views[acc][k] for k in ["nav", "total_ret", "mdd", "n_open", "n_closed",
+                                                             "win_rate", "next_size"]} for acc in views}
+    (ledger / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    last_file.write_text(as_of + "\n")
+
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "index.html").write_text(report.build_html(ctx), encoding="utf-8")
+    (site / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, default=str), encoding="utf-8")
+    return {"status": "processed", "as_of": as_of, "ctx": ctx, "telegram": report.telegram_text(ctx, PAGE_URL)}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ledger", default="ledger")
+    ap.add_argument("--site", default="site")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--no-telegram", action="store_true")
+    args = ap.parse_args(argv)
+    now = dt.datetime.now(KST)
+    out = run(Path(args.ledger), Path(args.site), args.force, now, os.environ.get("SCHEDULE"))
+    status = out["status"]
+    print(f"status={status} as_of={out.get('as_of', '-')}")
+    set_output("status", status)
+    if status == "processed":
+        print(out["telegram"])
+        if not args.no_telegram:
+            print("telegram:", send_telegram(out["telegram"]))
+        s = os.environ.get("GITHUB_STEP_SUMMARY")
+        if s:
+            with open(s, "a", encoding="utf-8") as fh:
+                fh.write("```\n" + out["telegram"] + "\n```\n")
+    elif status == "data_incomplete":
+        print(out["message"])
+        if out.get("notify") and not args.no_telegram:
+            print("telegram:", send_telegram(f"[minervini-lite] ⚠ {out['message']}"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
