@@ -103,7 +103,7 @@ def build_html(ctx: dict) -> str:
 
     gate_badge = "<span class='badge open'>열림</span>" if g["open"] else "<span class='badge closed'>닫힘</span>"
     ftd_rows = "".join(
-        f"<div class='kv'><span>{html.escape(name)} FTD(기록용)</span><span>"
+        f"<div class='kv'><span>{html.escape(name)} FTD</span><span>"
         + ("조정 중" + (f" · 반등 {s['rally_day']}일째" if s.get("rally_day") else "") if s["in_correction"]
            else f"상승 추세 · 최근 FTD {s['last_ftd'] or '-'}")
         + "</span></div>" for name, s in ctx["ftd"].items())
@@ -112,7 +112,7 @@ def build_html(ctx: dict) -> str:
         f"<div class='card'><div class='muted'>시장 게이트(신규 진입 조건)</div><div class='big'>{gate_badge}</div>"
         f"<div class='kv'><span>RS 80+ 신고가 비율</span><span>{g['nh_pct']:.1f}% / 기준 {K.GATE_NH_PCT:.0f}%</span></div>"
         f"<div class='kv'><span>20일선 위 종목 비율</span><span>{g['breadth'] * 100:.1f}% / 기준 {K.GATE_BREADTH * 100:.0f}%</span></div>"
-        f"{ftd_rows}</div>")
+        f"{ftd_rows}<div class='muted'>FTD는 기록용(진입 판단에 쓰지 않음)</div></div>")
     for acc, a in ctx["accounts"].items():
         parts.append(
             f"<div class='card'><div class='muted'>{acc} · {html.escape(K.ACCOUNTS[acc])}</div>"
