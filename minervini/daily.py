@@ -27,6 +27,7 @@ from minervini.universe import common_stocks
 KST = dt.timezone(dt.timedelta(hours=9))
 PAGE_URL = "https://74cf4xxtd8-dev.github.io/minervini-lite/"
 LAST_SCHEDULE = "13 12 * * 1-5"   # 마지막 재시도(21:13 KST)
+FTD_START = "2011-12-01"          # FTD 상태는 긴 기간으로 계산(검증 기준과 같은 출발점)
 
 
 def build_panel(long: pd.DataFrame) -> Panel:
@@ -261,11 +262,18 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
                   "open": bool(f.gate_open.loc[d])} for d in dates[-20:]][::-1]
 
     ftd_states = {}
-    for sym, name in [("KS11", "코스피"), ("KQ11", "코스닥")]:
-        try:
-            ftd_states[name] = ftd.state(fetch_index(sym, K.DATA_START))
-        except Exception as e:
-            ftd_states[name] = {"in_correction": False, "last_ftd": None, "error": type(e).__name__}
+    for syms, name in [(("^KS11", "KS11"), "코스피"), (("^KQ11", "KQ11"), "코스닥")]:
+        err = None
+        for sym in syms:   # Yahoo 지수(검증한 기준) → 안 되면 KRX 캐시
+            try:
+                idx = fetch_index(sym, FTD_START)
+                idx = idx[[str(x)[:10] <= as_of for x in idx.index]]
+                ftd_states[name] = {**ftd.state(idx), "source": sym}
+                break
+            except Exception as e:
+                err = type(e).__name__
+        else:
+            ftd_states[name] = {"in_correction": False, "last_ftd": None, "error": err}
 
     ctx = {
         "as_of": as_of, "generated": now.strftime("%Y-%m-%d %H:%M KST"), "gate": gate_today,
@@ -308,6 +316,8 @@ def main(argv=None) -> int:
     set_output("status", status)
     if status == "processed":
         print(out["telegram"])
+        for name, st in out["ctx"]["ftd"].items():
+            print(f"FTD {name}: {json.dumps(st, ensure_ascii=False)}")
         if not args.no_telegram:
             print("telegram:", send_telegram(out["telegram"]))
         s = os.environ.get("GITHUB_STEP_SUMMARY")

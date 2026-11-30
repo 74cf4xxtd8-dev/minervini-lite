@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [c3-engine]     # 기능 브랜치 시험: 기록·배포·알림 없이 계산만
+    branches: ["test/**"]     # 시험 브랜치: 기록·배포·알림 없이 계산만
 
 permissions: {}
 
@@ -45,7 +45,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ github.event_name != 'push' && secrets.TELEGRAM_BOT_TOKEN || '' }}
           TELEGRAM_CHAT_ID: ${{ github.event_name != 'push' && secrets.TELEGRAM_CHAT_ID || '' }}
           SCHEDULE: ${{ github.event.schedule }}
-          FORCE: ${{ inputs.force && '--force' || '' }}
+          FORCE: ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }}
         run: python -m minervini.daily --ledger ledger --site site $FORCE
       - name: Commit ledger
         if: github.event_name != 'push' && steps.batch.outputs.status == 'processed'

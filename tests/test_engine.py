@@ -193,3 +193,23 @@ def test_daily_skips_incomplete_data(tmp_path):
                     daily.LAST_SCHEDULE, fetch_listing=lambda: listing, fetch_index=None, fetch_many=failing)
     assert out["status"] == "data_incomplete" and out["notify"] is True
     assert not (tmp_path / "l" / "last_date.txt").exists()
+
+
+# ---------- FTD(기록용) ----------
+def test_ftd_state_machine():
+    from minervini import ftd
+    # 100 → 91(-9%, 조정) → 장중 새 저점 → 반등 1~3일 → 4일째 +2%·거래량 증가 = FTD
+    rows = [  # (close, low, volume)
+        (100, 99, 10), (95, 94, 10), (91, 90, 10),          # 2일째: 조정 시작, 저점 90
+        (90.5, 89, 10),                                     # 새 장중 저점 89 → 0일
+        (91, 90, 10), (91.5, 90.5, 9), (91.2, 90.8, 9),     # 1, 2, 3일째(하락일도 센다)
+        (93.1, 91, 12),                                     # 4일째 +2.08%, 거래량 증가 → FTD
+    ]
+    idx = pd.bdate_range("2026-01-05", periods=len(rows))
+    df = pd.DataFrame(rows, columns=["Close", "Low", "Volume"], index=idx)
+    st = ftd.state(df)
+    assert st["in_correction"] is False and st["last_ftd"] == str(idx[-1].date())
+    # 같은 날 거래량이 줄면 FTD 아님
+    df2 = df.copy(); df2.iloc[-1, 2] = 8
+    st2 = ftd.state(df2)
+    assert st2["in_correction"] is True and st2["rally_day"] == 4
