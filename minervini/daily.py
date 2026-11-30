@@ -26,7 +26,7 @@ from minervini.universe import common_stocks
 
 KST = dt.timezone(dt.timedelta(hours=9))
 PAGE_URL = "https://74cf4xxtd8-dev.github.io/minervini-lite/"
-LAST_SCHEDULE = "13 12 * * 1-5"   # 마지막 재시도(21:13 KST)
+LAST_SCHEDULE = "11 12 * * 1-5"   # 마지막 재시도(21:11 KST)
 FTD_START = "2011-12-01"          # FTD 상태는 긴 기간으로 계산(검증 기준과 같은 출발점)
 
 
