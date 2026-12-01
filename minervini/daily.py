@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from minervini import collect, config as K, ftd, report
+from minervini import collect, config as K, ftd, groups, report
 from minervini.indicators import Panel, compute
 from minervini.portfolio import max_drawdown, nav_series, replay
 from minervini.trades import arrays, c_orders, candidates_a, candidates_c
@@ -133,6 +133,46 @@ def write_ledger(ledger: Path, acc: str, view: dict, nav_rows: list, dates):
                  ).to_csv(d / "nav.csv", index=False)
 
 
+BOARD_COLS = ["sector", "members", "nh10", "frac", "setups", "rel20", "rank", "order"]
+TAG_COLS = ["sector", "sector_rank", "sector_order", "sector_frac", "peer_nh10", "crowded"]
+
+
+def group_status(p, f, fetch_sectors, a_signals, orders, views) -> dict:
+    """그룹 현황(기록용). 실패해도 배치는 계속한다."""
+    try:
+        try:
+            sec, src_err = fetch_sectors(), None
+        except Exception as e:
+            sec, src_err = None, f"업종 목록 실패({type(e).__name__})"
+        board = groups.sector_board(p, f, sec)
+        codes = {s["code"] for s in a_signals} | {o["code"] for o in orders}
+        for v in views.values():
+            codes |= {h["code"] for h in v["holdings"]}
+        tags = groups.tag_codes(p, f, sec, board, sorted(codes))
+        s = groups.gate_cycle_start(f.gate_open)
+        ranked = board[board["rank"].notna() | board["order"].notna()]
+        rows = [{k: (None if pd.isna(r[k]) else (round(float(r[k]), 4) if k in ("frac", "rel20") else
+                     (r[k] if k == "sector" else int(r[k])))) for k in BOARD_COLS} for _, r in ranked.iterrows()]
+        return {"board": rows, "tags": tags, "cycle_start": None if s is None else str(p.dates[s]),
+                "error": src_err, "n_sectors": int(board["sector"].nunique())}
+    except Exception as e:  # 기록용 기능이 배치를 멈추지 않게
+        return {"board": [], "tags": {}, "cycle_start": None, "error": f"그룹 계산 실패({type(e).__name__}: {e})"}
+
+
+def write_groups(ledger: Path, as_of: str, g: dict, a_signals, orders):
+    """ledger/groups/: 날짜별 업종 순위와, 그날 A 신호·C 주문 종목의 그룹 표시를 누적한다."""
+    d = ledger / "groups"
+    board = [{"date": as_of, **r} for r in g.get("board", [])[:15]]
+    groups.append_csv(d / "sectors.csv", board, ["date"] + BOARD_COLS, as_of)
+    rows = []
+    for kind, items in (("A_signal", a_signals), ("C_order", orders)):
+        for s in items:
+            t = g.get("tags", {}).get(s["code"])
+            if t:
+                rows.append({"date": as_of, "kind": kind, "code": s["code"], "name": s["name"], **t})
+    groups.append_csv(d / "tags.csv", rows, ["date", "kind", "code", "name"] + TAG_COLS, as_of)
+
+
 def send_telegram(text: str) -> str:
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
@@ -154,7 +194,8 @@ def set_output(key: str, val: str):
 
 
 def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str | None,
-        fetch_listing=collect.listing, fetch_index=collect.index_daily, fetch_many=collect.fetch_many) -> dict:
+        fetch_listing=collect.listing, fetch_index=collect.index_daily, fetch_many=collect.fetch_many,
+        fetch_sectors=collect.sectors) -> dict:
     lst = fetch_listing()
     cs = common_stocks(lst)
     names = dict(zip(cs["Code"], cs["Name"]))
@@ -275,10 +316,12 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
         else:
             ftd_states[name] = {"in_correction": False, "last_ftd": None, "error": err}
 
+    group_ctx = group_status(p, f, fetch_sectors, a_signals, orders, views)
+
     ctx = {
         "as_of": as_of, "generated": now.strftime("%Y-%m-%d %H:%M KST"), "gate": gate_today,
         "ftd": ftd_states, "warnings": warnings, "events": events, "a_signals": a_signals, "c_orders": orders,
-        "gate_history": gate_hist,
+        "gate_history": gate_hist, "groups": group_ctx,
         "accounts": {acc: {k: v for k, v in views[acc].items() if k != "all_closed"} for acc in views},
         "nav_series": {acc: [(dates[r["idx"]], r["nav"]) for r in nav_rows_all[acc]] for acc in nav_rows_all},
         "universe": len(codes), "coverage": cov,
@@ -290,7 +333,9 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
         write_ledger(ledger, acc, views[acc], nav_rows_all[acc], dates)
     pd.DataFrame(orders, columns=["name", "code", "close", "pivot", "limit", "gap_to_pivot", "rs"]).round(4).to_csv(
         ledger / "c_orders_next.csv", index=False)
+    write_groups(ledger, as_of, group_ctx, a_signals, orders)
     summary = {k: ctx[k] for k in ["as_of", "generated", "gate", "ftd", "warnings", "universe", "coverage"]}
+    summary["groups_top"] = [r["sector"] for r in group_ctx.get("board", [])[:groups.TOP]]
     summary["accounts"] = {acc: {k: views[acc][k] for k in ["nav", "total_ret", "mdd", "n_open", "n_closed",
                                                              "win_rate", "next_size"]} for acc in views}
     (ledger / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
@@ -318,6 +363,10 @@ def main(argv=None) -> int:
         print(out["telegram"])
         for name, st in out["ctx"]["ftd"].items():
             print(f"FTD {name}: {json.dumps(st, ensure_ascii=False)}")
+        g = out["ctx"]["groups"]
+        print("GROUPS:", json.dumps({"error": g.get("error"), "n_sectors": g.get("n_sectors"),
+                                     "cycle_start": g.get("cycle_start"), "top": g.get("board", [])[:6]},
+                                    ensure_ascii=False, default=str))
         if not args.no_telegram:
             print("telegram:", send_telegram(out["telegram"]))
         s = os.environ.get("GITHUB_STEP_SUMMARY")

@@ -4,6 +4,7 @@ FDR 0.9.110 기준 출처:
 - 상장목록: raw.githubusercontent.com/FinanceData/fdr_krx_data_cache (GitHub 캐시)
 - 국내 종목 일봉: 네이버(fchart.stock.naver.com)
 - KS11·KQ11 지수: GitHub 캐시
+- 업종(그룹 기록용): StockListing('KRX-DESC')
 """
 from __future__ import annotations
 
@@ -24,6 +25,20 @@ def _fdr():
 
 def listing() -> pd.DataFrame:
     return _fdr().StockListing("KRX")
+
+
+def sectors() -> pd.Series:
+    """종목코드 → 업종명(KRX 상장법인 목록 'KRX-DESC'의 Sector). 그룹 기록용.
+
+    실패하면 예외를 그대로 올린다. 호출하는 쪽(daily)이 잡아서 그룹 기록만 비우고 배치는 계속한다.
+    """
+    df = _fdr().StockListing("KRX-DESC")
+    if "Sector" not in df.columns or "Code" not in df.columns:
+        raise ValueError(f"KRX-DESC에 Code/Sector 열이 없음: {list(df.columns)[:12]}")
+    s = df[["Code", "Sector"]].dropna()
+    s = s.assign(Code=s["Code"].astype(str).str.zfill(6), Sector=s["Sector"].astype(str).str.strip())
+    s = s[s["Sector"] != ""].drop_duplicates("Code")
+    return pd.Series(s["Sector"].values, index=s["Code"].values, name="sector")
 
 
 def index_daily(symbol: str, start: str) -> pd.DataFrame:
