@@ -79,3 +79,10 @@ def test_append_csv_replaces_same_date(tmp_path):
     groups.append_csv(f, [{"date": "2026-12-02", "v": 3}], ["date", "v"], "2026-12-02")
     df = pd.read_csv(f, dtype=str)
     assert df.values.tolist() == [["2026-12-01", "1"], ["2026-12-02", "3"]]
+
+
+def test_short_sector():
+    from minervini.report import short_sector
+    assert short_sector("소프트웨어 개발 및 공급업") == "소프트웨어 개발"
+    assert short_sector("기타 화학제품 제조업") == "기타 화학제품"
+    assert short_sector("그외 기타 전문, 과학 및 기술 서비스업").endswith("…")

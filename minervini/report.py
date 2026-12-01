@@ -89,6 +89,15 @@ def _colored(x):
     return f'<span class="{cls}">{_pct(x)}</span>'
 
 
+def short_sector(name: str, width: int = 14) -> str:
+    """텔레그램용 짧은 업종명. 예: '소프트웨어 개발 및 공급업' → '소프트웨어 개발'."""
+    for suf in (" 및 공급업", " 제조업", " 서비스업", " 도매업", " 소매업"):
+        if name.endswith(suf) and len(name) > len(suf) + 1:
+            name = name[: -len(suf)]
+            break
+    return name if len(name) <= width else name[:width].rstrip(" ,") + "…"
+
+
 def _gtag(ctx: dict, code: str) -> tuple[str, str]:
     """종목의 (업종, 그룹 표시). 예: ('소프트웨어 개발 및 공급업', '2위·자매 4·과열')."""
     t = ctx.get("groups", {}).get("tags", {}).get(code)
@@ -215,9 +224,8 @@ def telegram_text(ctx: dict, page_url: str) -> str:
     lines.append(f"내일 C 주문 {len(ctx['c_orders'])}건 ({'활성' if g['open'] else '비활성'})")
     board = (ctx.get("groups") or {}).get("board", [])
     if board:
-        top = [f"{r['sector'][:12]} {r['nh10']}" for r in board[:4] if r.get("rank")]
-        if top:
-            lines.append("신고가 많은 업종(기록용): " + ", ".join(top))
+        top = [f"{short_sector(r['sector'])} {r['nh10']}" for r in board[:4] if r.get("rank") and r["nh10"] >= 2]
+        lines.append("신고가 많은 업종(기록용): " + (", ".join(top) if top else "2종목 이상인 업종 없음"))
     for w in ctx.get("warnings", []):
         lines.append(f"⚠ {w}")
     lines.append(page_url)
