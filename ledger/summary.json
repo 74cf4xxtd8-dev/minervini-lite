@@ -1,10 +1,10 @@
 {
- "as_of": "2026-11-30",
- "generated": "2026-11-30 21:42 KST",
+ "as_of": "2026-12-01",
+ "generated": "2026-12-02 00:18 KST",
  "gate": {
-  "open": true,
-  "nh_pct": 10.567514677103718,
-  "breadth": 0.6534653465346535
+  "open": false,
+  "nh_pct": 2.6804123711340204,
+  "breadth": 0.6803960396039604
  },
  "ftd": {
   "코스피": {
@@ -13,7 +13,7 @@
    "correction_start": "2026-11-23",
    "rally_day": null,
    "volume_used": true,
-   "as_of": "2026-11-30",
+   "as_of": "2026-12-01",
    "events": [
     "2025-04-07 조정",
     "2025-04-23 FTD",
@@ -42,7 +42,7 @@
    "correction_start": "2026-10-26",
    "rally_day": null,
    "volume_used": true,
-   "as_of": "2026-11-30",
+   "as_of": "2026-12-01",
    "events": [
     "2025-01-03 FTD",
     "2025-03-25 조정",
@@ -70,7 +70,7 @@
  "coverage": 1.0,
  "accounts": {
   "A": {
-   "nav": 100000000,
+   "nav": 100000000.0,
    "total_ret": 0.0,
    "mdd": 0.0,
    "n_open": 0,
@@ -79,10 +79,10 @@
    "next_size": 0.025
   },
   "C": {
-   "nav": 100000000,
-   "total_ret": 0.0,
+   "nav": 99779678.93028596,
+   "total_ret": -0.0022032106971403564,
    "mdd": 0.0,
-   "n_open": 0,
+   "n_open": 3,
    "n_closed": 0,
    "win_rate": null,
    "next_size": 0.025
