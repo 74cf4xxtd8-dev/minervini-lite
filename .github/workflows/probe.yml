@@ -4,7 +4,7 @@ name: c1-probe
 on:
   workflow_dispatch:
   push:
-    branches: [c1-probe]
+    branches: [c1-probe, "probe/**"]   # probe/** : 테마 등 추가 데이터 접속 시험
 
 permissions:
   contents: read
@@ -23,7 +23,11 @@ jobs:
       - name: Tests
         run: python -m pytest tests -q
       - name: Probe (sample + 2-year seed)
+        if: github.ref_name == 'c1-probe' || github.event_name == 'workflow_dispatch'
         run: python -m minervini.probe --seed seed_prices.csv.gz
+      - name: Theme probe (네이버 테마)
+        if: startsWith(github.ref_name, 'probe/')
+        run: python -m minervini.themes --probe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
