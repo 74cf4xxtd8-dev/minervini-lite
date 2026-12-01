@@ -41,3 +41,20 @@ def test_to_long_shape():
     assert list(long.columns) == ["date", "code", "open", "high", "low", "close", "volume"]
     assert long.iloc[0].tolist()[:2] == ["2026-11-26", "000010"]
     assert len(long) == 4
+
+
+def test_pick_sector_column_skips_divisions_and_free_text():
+    import pandas as pd
+    import pytest
+    from minervini.collect import pick_sector_column
+    n = 600
+    df = pd.DataFrame({
+        "Code": [f"{i:06d}" for i in range(n)],
+        "Sector": [["우량기업부", "벤처기업부", "중견기업부", ""][i % 4] for i in range(n)],   # 소속부
+        "Industry": [f"업종{i % 120}" for i in range(n)],                                    # 업종
+    })
+    assert pick_sector_column(df) == "Industry"
+    df2 = df.drop(columns="Industry").assign(Sector=[f"업종{i % 80}" for i in range(n)])
+    assert pick_sector_column(df2) == "Sector"
+    with pytest.raises(ValueError):
+        pick_sector_column(df.drop(columns="Industry"))

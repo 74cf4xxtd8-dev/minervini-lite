@@ -27,18 +27,34 @@ def listing() -> pd.DataFrame:
     return _fdr().StockListing("KRX")
 
 
-def sectors() -> pd.Series:
-    """종목코드 → 업종명(KRX 상장법인 목록 'KRX-DESC'의 Sector). 그룹 기록용.
+def pick_sector_column(df: pd.DataFrame) -> str:
+    """업종명 열 고르기. FDR 판마다 열 이름·뜻이 다르다(예: Sector가 코스닥 소속부일 때가 있음).
 
-    실패하면 예외를 그대로 올린다. 호출하는 쪽(daily)이 잡아서 그룹 기록만 비우고 배치는 계속한다.
+    업종(KSIC 중분류 수준)은 종류가 수십~수백 개다. 소속부(10개 미만)나 주요제품(자유 서술, 수천 개)은 거른다.
+    """
+    for col in ["Industry", "Sector", "업종", "업종명"]:
+        if col in df.columns:
+            v = df[col].dropna().astype(str).str.strip()
+            v = v[v != ""]
+            k = v.nunique()
+            if 30 <= k <= 400 and len(v) >= 0.5 * len(df):
+                return col
+    raise ValueError(f"업종 열을 찾지 못함: {[(c, int(df[c].nunique())) for c in df.columns][:14]}")
+
+
+def sectors() -> pd.Series:
+    """종목코드 → 업종명(KRX 상장법인 목록 'KRX-DESC'). 그룹 기록용.
+
+    실패하면 예외를 그대로 올린다. 호출하는 쪽(daily)이 잡아서 업종 기록만 비우고 배치는 계속한다.
     """
     df = _fdr().StockListing("KRX-DESC")
-    if "Sector" not in df.columns or "Code" not in df.columns:
-        raise ValueError(f"KRX-DESC에 Code/Sector 열이 없음: {list(df.columns)[:12]}")
-    s = df[["Code", "Sector"]].dropna()
-    s = s.assign(Code=s["Code"].astype(str).str.zfill(6), Sector=s["Sector"].astype(str).str.strip())
-    s = s[s["Sector"] != ""].drop_duplicates("Code")
-    return pd.Series(s["Sector"].values, index=s["Code"].values, name="sector")
+    if "Code" not in df.columns:
+        raise ValueError(f"KRX-DESC에 Code 열이 없음: {list(df.columns)[:12]}")
+    col = pick_sector_column(df)
+    s = df[["Code", col]].dropna()
+    s = s.assign(Code=s["Code"].astype(str).str.zfill(6), v=s[col].astype(str).str.strip())
+    s = s[s["v"] != ""].drop_duplicates("Code")
+    return pd.Series(s["v"].values, index=s["Code"].values, name=f"sector:{col}")
 
 
 def index_daily(symbol: str, start: str) -> pd.DataFrame:

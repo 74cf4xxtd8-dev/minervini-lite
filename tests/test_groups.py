@@ -25,6 +25,7 @@ def _panel(n=300, seed=1):
     C = pd.DataFrame(np.array(close).T * 100, index=dates, columns=cols)   # 주가 1만 원 근처
     p = Panel(C * 0.998, C * 1.005, C * 0.99, C, pd.DataFrame(1e7, index=dates, columns=cols))
     sec = pd.Series({c: {"1": "S1", "2": "S2", "3": "S3"}.get(c[0], "S9") for c in cols})
+    sec = sec.drop([c for c in cols if c.startswith("9")][:10])        # 10종목은 업종 정보 없음
     return p, sec
 
 
@@ -46,6 +47,7 @@ def test_sector_board_rank_frac_and_order():
     assert np.isnan(b.loc["S2", "rank"])                 # 신고가 없으면 순위 없음
     assert b.loc["S1", "order"] == 1                     # 게이트 열린 뒤 가장 먼저 신고가 2건
     assert b.loc["S1", "rel20"] > 0
+    assert groups.UNCLASSIFIED in b.index and np.isnan(b.loc[groups.UNCLASSIFIED, "rank"])
 
 
 def test_sector_board_without_sector_data():

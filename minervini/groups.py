@@ -31,6 +31,7 @@ PEER_WIN = 120
 PEER_MIN_OBS = 100
 CROWD_PEERS = 6
 CROWD_FRAC = 0.25
+UNCLASSIFIED = "(미분류)"
 
 
 def new_high(p: Panel) -> pd.DataFrame:
@@ -46,7 +47,7 @@ def liquid(f: Features) -> pd.DataFrame:
 def _sector_array(codes: pd.Index, sectors: pd.Series | None) -> np.ndarray:
     if sectors is None or len(sectors) == 0:
         return np.array([None] * len(codes), dtype=object)
-    return pd.Series(codes, index=codes).map(sectors).fillna("(미분류)").values
+    return pd.Series(codes, index=codes).map(sectors).fillna(UNCLASSIFIED).values
 
 
 def gate_cycle_start(gate_open: pd.Series) -> int | None:
@@ -79,7 +80,7 @@ def sector_board(p: Panel, f: Features, sectors: pd.Series | None, day: int = -1
     out = pd.DataFrame({"members": g.size(), "nh10": g.nh10.sum(), "setups": g.setup.sum(),
                         "rel20": g.r20.median() - mkt20})
     out["frac"] = out.nh10 / out.members
-    ranked = out.members >= MIN_MEMBERS
+    ranked = (out.members >= MIN_MEMBERS) & (out.index != UNCLASSIFIED)   # 미분류 묶음은 그룹이 아니다
     out["rank"] = np.nan
     out.loc[ranked, "rank"] = out.loc[ranked, "nh10"].rank(ascending=False, method="min")
     out.loc[ranked & (out.nh10 == 0), "rank"] = np.nan   # 신고가가 하나도 없으면 순위 없음
@@ -93,7 +94,7 @@ def sector_board(p: Panel, f: Features, sectors: pd.Series | None, day: int = -1
         reached = cum.ge(ORDER_HITS)
         first = {k: int(reached.index.get_loc(reached.index[reached[k]][0]))
                  for k in reached.columns if reached[k].any()}
-        days = pd.Series(first, dtype=float)
+        days = pd.Series(first, dtype=float).drop(UNCLASSIFIED, errors="ignore")
         order = days.rank(method="min")
         out["order"] = order.reindex(out.index)
     out.index.name = "sector"
@@ -147,7 +148,7 @@ def tag_codes(p: Panel, f: Features, sectors: pd.Series | None, board: pd.DataFr
         j = ix[c]
         s = sec[j]
         row = b.loc[s] if s in b.index else None
-        frac = float(row["frac"]) if row is not None and row["members"] >= MIN_MEMBERS else np.nan
+        frac = float(row["frac"]) if row is not None and row["members"] >= MIN_MEMBERS and s != UNCLASSIFIED else np.nan
         pk = peers.get(j, np.nan)
         out[c] = {
             "sector": s,

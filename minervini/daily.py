@@ -153,8 +153,10 @@ def group_status(p, f, fetch_sectors, a_signals, orders, views) -> dict:
         ranked = board[board["rank"].notna() | board["order"].notna()]
         rows = [{k: (None if pd.isna(r[k]) else (round(float(r[k]), 4) if k in ("frac", "rel20") else
                      (r[k] if k == "sector" else int(r[k])))) for k in BOARD_COLS} for _, r in ranked.iterrows()]
+        sample = {c: sec.get(c) for c in ("005930", "000660", "035420", "263750")} if sec is not None else {}
         return {"board": rows, "tags": tags, "cycle_start": None if s is None else str(p.dates[s]),
-                "error": src_err, "n_sectors": int(board["sector"].nunique())}
+                "error": src_err, "n_sectors": int(board["sector"].nunique()),
+                "source": getattr(sec, "name", None), "sample": sample}
     except Exception as e:  # 기록용 기능이 배치를 멈추지 않게
         return {"board": [], "tags": {}, "cycle_start": None, "error": f"그룹 계산 실패({type(e).__name__}: {e})"}
 
@@ -365,6 +367,7 @@ def main(argv=None) -> int:
             print(f"FTD {name}: {json.dumps(st, ensure_ascii=False)}")
         g = out["ctx"]["groups"]
         print("GROUPS:", json.dumps({"error": g.get("error"), "n_sectors": g.get("n_sectors"),
+                                     "source": g.get("source"), "sample": g.get("sample"),
                                      "cycle_start": g.get("cycle_start"), "top": g.get("board", [])[:6]},
                                     ensure_ascii=False, default=str))
         if not args.no_telegram:
