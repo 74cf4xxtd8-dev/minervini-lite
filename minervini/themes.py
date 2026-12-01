@@ -99,6 +99,14 @@ def main(argv=None) -> int:
             info["debug_title"] = (re.search(r"<title>(.*?)</title>", html, re.S) or [None, ""])[1].strip()[:80] \
                 if re.search(r"<title>(.*?)</title>", html, re.S) else ""
             info["debug_snippet"] = html[max(0, i - 200): i + 300] if i >= 0 else html[:400]
+            import requests
+            raw = requests.get(f"{BASE}/sise/theme.naver?&page=1", headers=HEADERS, timeout=20).content.decode("utf-8", "replace")
+            info["debug_utf8_title"] = (re.search(r"<title>(.*?)</title>", raw, re.S).group(1) if re.search(r"<title>(.*?)</title>", raw, re.S) else "")[:80]
+            info["debug_api_urls"] = sorted(set(re.findall(r'https?://[a-z.\-]*naver\.com/[A-Za-z0-9_/\-.]*api[A-Za-z0-9_/\-.]*', raw)))[:30]
+            info["debug_api_paths"] = sorted(set(re.findall(r'["\'](/(?:api|front-api)[A-Za-z0-9_/\-.{}]*)', raw)))[:30]
+            for kw in ["2차전지", "보안", "themeNo", "themeCode", "groupNo", "theme"]:
+                j = raw.find(kw)
+                info[f"ctx_{kw}"] = raw[max(0, j - 150): j + 250] if j >= 0 else None
         except Exception as e:
             info["debug_error"] = f"{type(e).__name__}: {e}"
     if len(df):
