@@ -91,6 +91,16 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     df, info = snapshot()
+    if a.probe and info["themes"] == 0:
+        try:   # 진단: 목록 페이지가 어떻게 생겼는지 일부만 보여 준다
+            html = _get(f"{BASE}/sise/theme.naver?&page=1")
+            i = html.find("sise_group_detail")
+            info["debug_len"] = len(html)
+            info["debug_title"] = (re.search(r"<title>(.*?)</title>", html, re.S) or [None, ""])[1].strip()[:80] \
+                if re.search(r"<title>(.*?)</title>", html, re.S) else ""
+            info["debug_snippet"] = html[max(0, i - 200): i + 300] if i >= 0 else html[:400]
+        except Exception as e:
+            info["debug_error"] = f"{type(e).__name__}: {e}"
     if len(df):
         sizes = df.groupby("theme").size()
         info["members_min_median_max"] = [int(sizes.min()), float(sizes.median()), int(sizes.max())]
