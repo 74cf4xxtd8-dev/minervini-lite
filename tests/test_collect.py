@@ -58,3 +58,34 @@ def test_pick_sector_column_skips_divisions_and_free_text():
     assert pick_sector_column(df2) == "Sector"
     with pytest.raises(ValueError):
         pick_sector_column(df.drop(columns="Industry"))
+
+
+def test_listing_falls_back_to_latest_cache(monkeypatch):
+    import datetime as dt
+    from urllib.error import HTTPError
+
+    import pandas as pd
+    import pytest
+    from minervini import collect
+
+    asked = []
+
+    def fake_read(url, dtype=None):
+        asked.append(url.rsplit("/", 1)[-1])
+        if url.endswith("2026-12-01.csv"):
+            return pd.DataFrame({"Code": ["005930"], "Name": ["삼성전자"], "Market": ["KOSPI"]})
+        raise HTTPError(url, 404, "Not Found", None, None)
+
+    class BrokenFdr:
+        @staticmethod
+        def StockListing(market):
+            raise HTTPError("x", 404, "Not Found", None, None)
+
+    monkeypatch.setattr(collect, "_fdr", lambda: BrokenFdr)
+    df = collect.listing(today=dt.date(2026, 12, 2), read_csv=fake_read)
+    assert asked == ["2026-12-02.csv", "2026-12-01.csv"]
+    assert df.attrs["listing_date"] == "2026-12-01" and "2026-12-01 목록 사용" in df.attrs["fallback"]
+    assert df["Code"].tolist() == ["005930"]
+
+    with pytest.raises(RuntimeError):
+        collect.cached_listing("krx", dt.date(2026, 12, 2), days_back=0, read_csv=fake_read)

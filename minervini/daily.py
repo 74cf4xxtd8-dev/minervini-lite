@@ -249,6 +249,8 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
         views[acc] = account_view(acc, res, rows, p, f, names, dates, n, start_idx)
 
     warnings = []
+    if lst.attrs.get("fallback"):
+        warnings.append("종목 목록: " + lst.attrs["fallback"])
     for acc in views:
         changed = compare_previous(ledger, acc, views[acc]["all_closed"], as_of)
         if changed:
