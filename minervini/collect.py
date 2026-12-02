@@ -1,13 +1,14 @@
 """데이터 수집: 상장목록, 지수, 종목 일봉 (FinanceDataReader).
 
 FDR 0.9.110 기준 출처:
-- 상장목록: raw.githubusercontent.com/FinanceData/fdr_krx_data_cache (GitHub 캐시)
+- 상장목록: raw.githubusercontent.com/FinanceData/fdr_krx_data_cache (GitHub 캐시). 그날 파일이 아직 없으면 최근 파일
 - 국내 종목 일봉: 네이버(fchart.stock.naver.com)
 - KS11·KQ11 지수: GitHub 캐시
 - 업종(그룹 기록용): StockListing('KRX-DESC')
 """
 from __future__ import annotations
 
+import datetime as dt
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
@@ -23,8 +24,45 @@ def _fdr():
     return fdr
 
 
-def listing() -> pd.DataFrame:
-    return _fdr().StockListing("KRX")
+CACHE_URL = ("https://raw.githubusercontent.com/FinanceData/fdr_krx_data_cache/refs/heads/master/"
+             "data/listing/{kind}/{date}.csv")
+CACHE_DAYS_BACK = 7
+
+
+def _today_kst() -> dt.date:
+    return (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).date()
+
+
+def cached_listing(kind: str, today: dt.date | None = None, days_back: int = CACHE_DAYS_BACK,
+                   read_csv=pd.read_csv) -> pd.DataFrame:
+    """FDR가 쓰는 GitHub 캐시 목록을 오늘부터 거슬러 올라가며 읽는다. kind: 'krx'(상장목록) | 'desc'(업종 등).
+
+    FDR는 KRX의 최근 영업일 날짜로 캐시 파일을 찾는데, 캐시는 하루 2~3번 불규칙하게 올라온다(12/2는 저녁까지 미갱신).
+    그날 파일이 아직 없으면 FDR가 404로 실패하므로, 가장 최근 파일을 쓴다. 상장목록은 하루 사이 거의 바뀌지 않는다.
+    """
+    today = today or _today_kst()
+    last = None
+    for k in range(days_back + 1):
+        d = (today - dt.timedelta(days=k)).isoformat()
+        try:
+            df = read_csv(CACHE_URL.format(kind=kind, date=d),
+                          dtype={"Code": str, "Dept": str, "ChangeCode": str, "MarketId": str})
+        except Exception as e:  # 404(아직 없음) 등
+            last = e
+            continue
+        df.attrs["listing_date"] = d
+        return df
+    raise RuntimeError(f"최근 {days_back}일 안에 캐시 목록({kind})이 없음") from last
+
+
+def listing(today: dt.date | None = None, read_csv=pd.read_csv) -> pd.DataFrame:
+    """상장목록. FDR(오늘 캐시) → 실패하면 최근 캐시 목록. 대체했으면 attrs['fallback']에 사유를 남긴다."""
+    try:
+        return _fdr().StockListing("KRX")
+    except Exception as e:
+        df = cached_listing("krx", today, read_csv=read_csv)
+        df.attrs["fallback"] = f"FDR 목록 실패({type(e).__name__}) → {df.attrs['listing_date']} 목록 사용"
+        return df
 
 
 def pick_sector_column(df: pd.DataFrame) -> str:
@@ -47,7 +85,10 @@ def sectors() -> pd.Series:
 
     실패하면 예외를 그대로 올린다. 호출하는 쪽(daily)이 잡아서 업종 기록만 비우고 배치는 계속한다.
     """
-    df = _fdr().StockListing("KRX-DESC")
+    try:
+        df = _fdr().StockListing("KRX-DESC")
+    except Exception:
+        df = cached_listing("desc")
     if "Code" not in df.columns:
         raise ValueError(f"KRX-DESC에 Code 열이 없음: {list(df.columns)[:12]}")
     col = pick_sector_column(df)

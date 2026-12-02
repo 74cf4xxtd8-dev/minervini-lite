@@ -193,6 +193,13 @@ def test_daily_run_end_to_end(tmp_path):
     out2 = daily.run(tmp_path / "l2", tmp_path / "s2", False, now, None, **{**kw, "fetch_sectors": boom})
     assert out2["status"] == "processed" and "업종 목록 실패" in out2["ctx"]["groups"]["error"]
 
+    # 오늘 상장목록이 캐시에 아직 없어 최근 목록을 쓴 날은 경고로 남긴다
+    lst2 = listing.copy()
+    lst2.attrs["fallback"] = "FDR 목록 실패(HTTPError) → 2027-01-29 목록 사용"
+    out3 = daily.run(tmp_path / "l3", tmp_path / "s3", False, now, None, **{**kw, "fetch_listing": lambda: lst2})
+    assert out3["status"] == "processed"
+    assert any("2027-01-29 목록 사용" in w for w in out3["ctx"]["warnings"])
+
 
 def test_daily_skips_incomplete_data(tmp_path):
     listing = pd.DataFrame({"Code": ["000010", "000020"], "Name": ["a", "b"], "Market": "KOSPI"})
