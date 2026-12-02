@@ -170,16 +170,28 @@ def test_daily_run_end_to_end(tmp_path):
 
     idx = pd.DataFrame({"Close": np.linspace(2500, 2600, n), "Volume": 1e6}, index=dates)
     now = dt.datetime(2027, 1, 30, 20, 0, tzinfo=daily.KST)
-    kw = dict(fetch_listing=lambda: listing, fetch_index=lambda s, st: idx, fetch_many=fake_many)
+    sectors = pd.Series({c: f"업종{k % 3}" for k, c in enumerate(codes)})
+    kw = dict(fetch_listing=lambda: listing, fetch_index=lambda s, st: idx, fetch_many=fake_many,
+              fetch_sectors=lambda: sectors)
     out = daily.run(tmp_path / "ledger", tmp_path / "site", False, now, None, **kw)
     assert out["status"] == "processed"
-    assert (tmp_path / "site" / "index.html").read_text(encoding="utf-8").startswith("<!doctype html>")
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert page.startswith("<!doctype html>") and "그룹 현황" in page
+    assert out["ctx"]["groups"]["error"] is None
+    assert (tmp_path / "ledger" / "groups" / "sectors.csv").exists()
+    assert (tmp_path / "ledger" / "groups" / "tags.csv").exists()
     for acc in ("A", "C"):
         assert (tmp_path / "ledger" / acc / "nav.csv").exists()
     assert (tmp_path / "ledger" / "last_date.txt").read_text().strip() == out["as_of"]
     again = daily.run(tmp_path / "ledger", tmp_path / "site", False, now, None, **kw)
     assert again["status"] == "already_done"
     assert "[minervini-lite 모의]" in out["telegram"]
+
+    # 업종 목록을 못 받아도 배치는 처리되고 그룹 기록만 비거나 '정보 없음'으로 남는다
+    def boom():
+        raise ConnectionError("x")
+    out2 = daily.run(tmp_path / "l2", tmp_path / "s2", False, now, None, **{**kw, "fetch_sectors": boom})
+    assert out2["status"] == "processed" and "업종 목록 실패" in out2["ctx"]["groups"]["error"]
 
 
 def test_daily_skips_incomplete_data(tmp_path):

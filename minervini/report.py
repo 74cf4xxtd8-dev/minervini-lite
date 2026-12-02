@@ -89,6 +89,47 @@ def _colored(x):
     return f'<span class="{cls}">{_pct(x)}</span>'
 
 
+def short_sector(name: str, width: int = 14) -> str:
+    """텔레그램용 짧은 업종명. 예: '소프트웨어 개발 및 공급업' → '소프트웨어 개발'."""
+    for suf in (" 및 공급업", " 제조업", " 서비스업", " 도매업", " 소매업"):
+        if name.endswith(suf) and len(name) > len(suf) + 1:
+            name = name[: -len(suf)]
+            break
+    return name if len(name) <= width else name[:width].rstrip(" ,") + "…"
+
+
+def _gtag(ctx: dict, code: str) -> tuple[str, str]:
+    """종목의 (업종, 그룹 표시). 예: ('소프트웨어 개발 및 공급업', '2위·자매 4·과열')."""
+    t = ctx.get("groups", {}).get("tags", {}).get(code)
+    if not t:
+        return "-", "-"
+    bits = []
+    if t.get("sector_rank"):
+        bits.append(f"{t['sector_rank']}위")
+    if t.get("peer_nh10") is not None:
+        bits.append(f"자매 {t['peer_nh10']}")
+    if t.get("crowded"):
+        bits.append("과열")
+    return html.escape(str(t.get("sector") or "-")), html.escape("·".join(bits) or "-")
+
+
+def _group_section(ctx: dict) -> str:
+    g = ctx.get("groups") or {}
+    note = ("<p class='muted'>기록용 — 매수·매도 판단에 쓰지 않습니다. 업종 = KRX 업종명. "
+            "신고가 = 최근 10거래일에 52주 고가를 종가로 넘은 유동성 종목. "
+            "돌파 순서 = 최근 게이트 열림" + (f"({html.escape(g['cycle_start'])})" if g.get("cycle_start") else "")
+            + " 뒤 신고가 2건에 먼저 도달한 순서. 과열 = 자매 20종목 중 6+ 또는 업종 25%+가 신고가"
+            "(시험에서 과열 그룹의 거래당 성과가 낮았음).</p>")
+    rows = [[str(r["rank"]) if r.get("rank") else "-", html.escape(r["sector"]), str(r["members"]),
+             f"{r['nh10']} ({r['frac'] * 100:.0f}%)", str(r["setups"]),
+             _colored(r["rel20"]) if r.get("rel20") is not None else "-",
+             str(r["order"]) if r.get("order") else "-"] for r in g.get("board", [])[:10]]
+    err = f"<p class='warn'>{html.escape(g['error'])}</p>" if g.get("error") else ""
+    return ("<h2>그룹 현황(주도 업종 후보)</h2>" + err + note
+            + _table(["순위", "업종", "유동성 종목", "최근 10일 신고가", "C 셋업", "20일 시장 대비", "돌파 순서"], rows,
+                     "신고가 업종 없음"))
+
+
 def build_html(ctx: dict) -> str:
     d = ctx["as_of"]
     g = ctx["gate"]
@@ -132,23 +173,28 @@ def build_html(ctx: dict) -> str:
     parts.append(_table(["계좌", "종목", "코드", "내용", "가격", "수익률"], ev_rows, "신규 진입·청산 없음"))
 
     sig_rows = [[html.escape(s["name"]), html.escape(s["code"]), _px(s["close"]), f"{s['rs']:.0f}",
-                 "진입" if s["taken"] else html.escape(s["skip"])] for s in ctx["a_signals"]]
-    parts.append("<h2>A: 오늘 돌파 신호(종가 진입)</h2>" + _table(["종목", "코드", "종가", "RS", "처리"], sig_rows, "오늘 신호 없음"))
+                 "진입" if s["taken"] else html.escape(s["skip"]), *_gtag(ctx, s["code"])] for s in ctx["a_signals"]]
+    parts.append("<h2>A: 오늘 돌파 신호(종가 진입)</h2>"
+                 + _table(["종목", "코드", "종가", "RS", "처리", "업종", "그룹(기록용)"], sig_rows, "오늘 신호 없음"))
 
     orders = ctx["c_orders"]
     status = "활성" if g["open"] else "비활성(게이트 닫힘 — 참고용)"
     o_rows = [[html.escape(o["name"]), html.escape(o["code"]), _px(o["close"]), _px(o["pivot"]), _px(o["limit"]),
-               f"{o['gap_to_pivot'] * 100:.1f}%", f"{o['rs']:.0f}"] for o in orders]
+               f"{o['gap_to_pivot'] * 100:.1f}%", f"{o['rs']:.0f}", *_gtag(ctx, o["code"])] for o in orders]
     parts.append(f"<h2>C: 다음 거래일 돌파 자동매수 주문 — {status}</h2>"
                  "<p class='muted'>장중 고가가 피봇 이상이면 max(시가, 피봇)에 체결. 시가가 피봇 +0.5% 위면 미체결.</p>"
-                 + _table(["종목", "코드", "종가", "피봇", "체결 상한", "피봇까지", "RS"], o_rows, "주문 대상 없음"))
+                 + _table(["종목", "코드", "종가", "피봇", "체결 상한", "피봇까지", "RS", "업종", "그룹(기록용)"], o_rows,
+                          "주문 대상 없음"))
+    parts.append(_group_section(ctx))
 
     for acc, a in ctx["accounts"].items():
         h_rows = [[html.escape(p["name"]), html.escape(p["code"]), p["entry_date"], _px(p["entry_px"]), _px(p["last_px"]),
-                   _colored(p["mark"]), "예" if p["half"] else "-", _px(p["stop"]), str(p["days"]), _won(p["amount"])]
+                   _colored(p["mark"]), "예" if p["half"] else "-", _px(p["stop"]), str(p["days"]), _won(p["amount"]),
+                   _gtag(ctx, p["code"])[0]]
                   for p in a["holdings"]]
         parts.append(f"<h2>{acc} 보유 종목</h2>" + _table(
-            ["종목", "코드", "진입일", "진입가", "현재가", "평가", "절반 익절", "손절가", "보유일", "금액"], h_rows, "보유 없음"))
+            ["종목", "코드", "진입일", "진입가", "현재가", "평가", "절반 익절", "손절가", "보유일", "금액", "업종"], h_rows,
+            "보유 없음"))
         c_rows = [[html.escape(t["name"]), html.escape(t["code"]), t["entry_date"], t["exit_date"],
                    _colored(t["ret"]), html.escape(REASON.get(t["reason"], t["reason"])), _won(t["pnl"])]
                   for t in a["recent_closed"]]
@@ -176,6 +222,10 @@ def telegram_text(ctx: dict, page_url: str) -> str:
         lines.append(f"{acc}: 신규 {n_new} · 청산 {n_exit} · 보유 {a['n_open']} · "
                      f"평가 {a['nav'] / 1e6:,.1f}백만 ({_pct(a['total_ret'])})")
     lines.append(f"내일 C 주문 {len(ctx['c_orders'])}건 ({'활성' if g['open'] else '비활성'})")
+    board = (ctx.get("groups") or {}).get("board", [])
+    if board:
+        top = [f"{short_sector(r['sector'])} {r['nh10']}" for r in board[:4] if r.get("rank") and r["nh10"] >= 2]
+        lines.append("신고가 많은 업종(기록용): " + (", ".join(top) if top else "2종목 이상인 업종 없음"))
     for w in ctx.get("warnings", []):
         lines.append(f"⚠ {w}")
     lines.append(page_url)
