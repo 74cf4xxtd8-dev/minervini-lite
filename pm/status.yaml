@@ -1,0 +1,40 @@
+# 추세추종(minervini-lite) project status for the portfolio PM (schema pm-status/v1, see pm/PM-14 section 6).
+# Public repository: no amounts, account numbers or personal data here. Paper trading only.
+schema: pm-status/v1
+project: minervini-lite
+name: 추세추종(Minervini)
+priority: 3
+updated: 2026-12-03
+updated_by: 총괄PM (소유자 지시로 최초 작성. 이후 갱신은 담당 에이전트)
+phase: "C3 운영 안정화 (모의 운영 2026-12-01 시작, PAPER)"
+health: yellow
+health_reason: "매일 배치·기록·현황 페이지는 정상. GitHub 예약 실행이 불안정해 Claude 예약 작업이 보조 중 → 12-04 판정 대기"
+owner_time:
+  period: A
+  blocks: "자동 운영, 주 10분 점검 (Period B부터 격주 일 오후 0.5 S)"
+  planned_s_per_week: 0
+  used_s_last_week: null
+next_milestones:
+  - {id: OPS-1, title: "GitHub 예약 실행 최종 판정", due: 2026-12-04, status: in_progress}
+  - {id: C4, title: "기존 PC 봇 중지·기존 저장소 보관", due: 2026-12-20, status: planned}
+  - {id: C5, title: "모의 3개월 보고", due: 2027-03-05, status: planned}
+this_week:
+  - {task: "GitHub 예약 실행 최종 판정 (예약 작업 12-04 21:30 KST)", who: agent, when: "2026-12-04"}
+  - {task: "Telegram 저녁 요약 수신 확인", who: owner, when: "평일 저녁"}
+decisions_pending:
+  - {id: D-T1, title: "Claude 깨우기 예약 작업(평일 18:20) 유지 여부", due: 2026-12-13, recommended: "12-04 판정을 본 뒤 결정. 그때까지 유지"}
+  - {id: D-T2, title: "C4 기존 PC 봇 중지·기존 저장소 보관 실행", due: 2026-12-20, recommended: "중지안 확인 뒤 승인"}
+  - {id: D-T3, title: "PM 문서 세트 PR 병합", due: 2026-12-20, recommended: "검토 후 병합"}
+  - {id: D-T4, title: "R1(상장폐지 종목 포함 재시험) 착수 시점", due: 2027-01-24, recommended: "Period B 격주 블록에서 착수"}
+  - {id: D-T5, title: "CLAUDE.md 담당·소통 절 개정(총괄PM 창구)", due: 2027-01-24, recommended: "PM-14 7.1 안으로 별도 PR"}
+blocked: []
+risks_top:
+  - {id: R-01, note: "GitHub 예약 실행 미작동·지연 (11-30 0건, 12-02부터 일부 지연 실행)"}
+  - {id: R-03, note: "생존편향: 백테스트 기대치가 높게 나옴 (R1 전까지)"}
+  - {id: R-02, note: "비공식 데이터 출처 변경 (12-02 상장목록 캐시 지연으로 3회 실패, PR #6으로 대응)"}
+links:
+  todo: ToDo.md
+  wbs: pm/PM-03_WBS.md
+  milestones: pm/PM-04_공정마일스톤.md
+  dashboard: https://74cf4xxtd8-dev.github.io/minervini-lite/
+  open_prs: []
