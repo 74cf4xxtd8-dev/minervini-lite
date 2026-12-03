@@ -1,10 +1,10 @@
 {
- "as_of": "2026-12-02",
- "generated": "2026-12-02 19:10 KST",
+ "as_of": "2026-12-03",
+ "generated": "2026-12-03 18:21 KST",
  "gate": {
   "open": false,
-  "nh_pct": 9.251968503937007,
-  "breadth": 0.669833729216152
+  "nh_pct": 2.610441767068273,
+  "breadth": 0.7731591448931117
  },
  "ftd": {
   "코스피": {
@@ -13,7 +13,7 @@
    "correction_start": "2026-11-23",
    "rally_day": null,
    "volume_used": true,
-   "as_of": "2026-12-02",
+   "as_of": "2026-12-03",
    "events": [
     "2025-04-07 조정",
     "2025-04-23 FTD",
@@ -42,7 +42,7 @@
    "correction_start": "2026-10-26",
    "rally_day": null,
    "volume_used": true,
-   "as_of": "2026-12-02",
+   "as_of": "2026-12-03",
    "events": [
     "2025-01-03 FTD",
     "2025-03-25 조정",
@@ -65,9 +65,7 @@
    "source": "^KQ11"
   }
  },
- "warnings": [
-  "종목 목록: FDR 목록 실패(HTTPError) → 2026-12-01 목록 사용"
- ],
+ "warnings": [],
  "universe": 2531,
  "coverage": 1.0,
  "groups_top": [
@@ -78,18 +76,18 @@
  ],
  "accounts": {
   "A": {
-   "nav": 100000000.0,
-   "total_ret": 0.0,
-   "mdd": 0.0,
-   "n_open": 0,
+   "nav": 99993750.0,
+   "total_ret": -6.249999999996536e-05,
+   "mdd": -6.249999999996536e-05,
+   "n_open": 1,
    "n_closed": 0,
    "win_rate": null,
    "next_size": 0.025
   },
   "C": {
-   "nav": 99669694.5215967,
-   "total_ret": -0.0033030547840330327,
-   "mdd": -0.0011022726257328141,
+   "nav": 99692183.66093366,
+   "total_ret": -0.0030781633906634687,
+   "mdd": -0.0008768846551754361,
    "n_open": 2,
    "n_closed": 1,
    "win_rate": 0.0,
