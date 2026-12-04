@@ -1,2 +1,2 @@
 status,code,name,entry_date,entry_px,amount,half,exit_date,exit_px,ret,pnl,reason
-open,036710,심텍홀딩스,2026-12-03,7960.0,2500000,False,,,-0.0025,,
+closed,036710,심텍홀딩스,2026-12-03,8030.0,2500000,False,2026-12-04,7387.6,-0.0825,-206250,stop
