@@ -6,6 +6,7 @@
 - 모의 단계에서는 증권사 API를 호출하지 않습니다. 체결은 일봉으로 재현합니다.
 - 현황 페이지: https://74cf4xxtd8-dev.github.io/minervini-lite/ (모의 시작 2026-12-01)
 - 운영 규칙: [CLAUDE.md](CLAUDE.md) · 계획: [docs/plan.md](docs/plan.md) · 결정 기록: [docs/decisions/](docs/decisions/)
+- 사업관리: [Concept.md](Concept.md) · [설계서](docs/design/design.md) · [ToDo.md](ToDo.md) · [pm/](pm/) (상태 `pm/status.yaml`, 결정 `pm/decisions.md`)
 
 ## 진행 상황
 | 단계 | 내용 | 상태 |
