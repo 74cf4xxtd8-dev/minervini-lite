@@ -23,7 +23,6 @@ this_week:
 decisions_pending:
   - {id: D-T2, title: "C4 기존 PC 봇 중지·기존 저장소 보관 실행", due: 2026-12-20, recommended: "중지안 확인 뒤 승인"}
   - {id: D-T3, title: "PM 문서 세트 PR 병합", due: 2026-12-20, recommended: "검토 후 병합"}
-  - {id: G-07, title: "(공통) 결재 범위 재정의, CLAUDE.md 개정 포함(D-T5 흡수)", due: 2026-12-13, recommended: "3층 안으로 개정"}
 blocked: []
 risks_top:
   - {id: R-01, note: "GitHub 예약 실행 지연 (12-04 실행은 8시간 이상 늦음) → 깨우기 작업 유지(T-13)"}
