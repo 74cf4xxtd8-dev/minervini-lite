@@ -5,8 +5,8 @@ project: minervini-lite
 name: 추세추종(Minervini)
 priority: 3
 updated: 2026-12-15
-updated_by: 총괄PM (C4 병행 점검·완료 반영. 평소 갱신은 담당 에이전트)
-phase: "C4 완료 → 모의 운영 (2026-12-01 시작, PAPER). 기존 PC 봇은 12-15 중지·보관"
+updated_by: 총괄PM (C4 완료·결정 기록 정리·비용 0.45% 반영. 평소 갱신은 담당 에이전트)
+phase: "C4 완료 → 모의 운영 (2026-12-01 시작, PAPER, 규칙 v1.1). 기존 PC 봇은 12-15 중지·보관"
 health: green
 health_reason: "2주 병행(12-01~12-11) 9거래일 모두 처리, 누락 없음(pm/reports/2026-12_C4_병행점검.md). GitHub 예약 실행은 여전히 8시간 이상 늦어 18:20 깨우기 작업이 처리 중(T-13)"
 owner_time:
@@ -22,16 +22,20 @@ this_week:
   - {task: "Telegram 저녁 요약 수신 확인", who: owner, when: "평일 저녁"}
   - {task: "기존 봇 텔레그램 메시지가 더 오지 않는지 확인(중지 다음 날 아침)", who: owner, when: "12-16 아침"}
   - {task: "저장소 이름 변경 링크 PR 준비(이슈 #13, 보고서 3.2)", who: agent, when: "12-20 전"}
-decisions_pending:
-  - {id: D-T7, title: "왕복 비용 0.25% → 0.45% 규칙 변경 PR 병합(H-01)", due: 2026-12-20, recommend: approve, default: "0.25% 유지"}
+  - {task: "12-16 배치에서 새 비용(0.45%)으로 모의 기록 재계산됐는지 확인(ledger 커밋)", who: pm, when: "12-16 밤"}
+decisions_pending: []
+decisions_recent:
+  - {id: T-17, title: "왕복 비용 0.25% → 0.45%, 규칙 v1.1 (옛 D-T7, PR #21)", date: 2026-12-15}
+  - {id: T-16, title: "테마 데이터 출처 조사 착수·결과 반영 (옛 D-T7, PR #17)", date: 2026-12-15}
+  - {id: T-15, title: "C4 기존 PC 봇 중지·보관 완료 (옛 D-T2, 이슈 #14)", date: 2026-12-15}
 blocked: []
 risks_top:
   - {id: R-01, note: "GitHub 예약 실행 지연 (12-11 예약분도 다음 날 낮에 시작) → 깨우기 작업이 실제 처리 담당(T-13). 12-15 깨우기는 Claude 사용 한도 초과로 실패(그날은 늦게 돈 GitHub 예약 실행이 처리)"}
-  - {id: R-03, note: "생존편향: 백테스트 기대치가 높게 나옴 (R1 전까지)"}
+  - {id: R-03, note: "생존편향: 백테스트 기대치가 높게 나옴 (R1 전까지). H-01 시험상 비용 0.45%면 CAGR 약 -2%p"}
   - {id: R-02, note: "비공식 데이터 출처 변경 (12-02 상장목록 캐시 지연으로 3회 실패, PR #6으로 대응)"}
 links:
   todo: ToDo.md
   wbs: pm/PM-03_WBS.md
   milestones: pm/PM-04_공정마일스톤.md
   dashboard: https://74cf4xxtd8-dev.github.io/minervini-lite/
-  open_prs: []
+  open_prs: ["#20 H-01 비용 시험 결과(draft, 병합 안 함)"]
