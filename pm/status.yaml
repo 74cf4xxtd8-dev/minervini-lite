@@ -23,6 +23,7 @@ this_week:
   - {task: "기존 봇 텔레그램 메시지가 더 오지 않는지 확인(중지 다음 날 아침)", who: owner, when: "12-16 아침"}
   - {task: "저장소 이름 변경 링크 PR 준비(이슈 #13, 보고서 3.2)", who: agent, when: "12-20 전"}
 decisions_pending:
+  - {id: D-T7, title: "왕복 비용 0.25% → 0.45% 규칙 변경 PR 병합(H-01)", due: 2026-12-20, recommend: approve, default: "0.25% 유지"}
 blocked: []
 risks_top:
   - {id: R-01, note: "GitHub 예약 실행 지연 (12-11 예약분도 다음 날 낮에 시작) → 깨우기 작업이 실제 처리 담당(T-13). 12-15 깨우기는 Claude 사용 한도 초과로 실패(그날은 늦게 돈 GitHub 예약 실행이 처리)"}
