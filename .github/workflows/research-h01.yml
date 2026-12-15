@@ -1,0 +1,50 @@
+name: research-h01
+
+# H-01 비용 민감도 시험(가설 장부). 연구 브랜치에서만 돈다. 운영(daily) 예약·기록·알림과 무관하다.
+# 결과(research/h01/)는 같은 연구 브랜치에 커밋한다. main에는 병합하지 않는다.
+on:
+  push:
+    branches: ["research/h01-cost"]
+    paths: ["research/h01_cost.py", ".github/workflows/research-h01.yml"]
+
+permissions: {}
+
+concurrency:
+  group: research-h01
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write          # 연구 브랜치에 결과 커밋만
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Tests
+        run: python -m pytest tests -q
+      - name: Backtest (cost scenarios)
+        run: python -m research.h01_cost --out research/h01 --save-prices prices_2015.csv.gz
+      - name: Summary
+        if: always()
+        run: cat research/h01/results.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h01-prices
+          path: prices_2015.csv.gz
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Commit results to research branch
+        run: |
+          git config user.name "minervini-lite bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/h01
+          git diff --cached --quiet && exit 0
+          git commit -m "research: H-01 비용 민감도 결과"
+          git push origin HEAD:${GITHUB_REF_NAME}
