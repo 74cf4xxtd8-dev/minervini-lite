@@ -1,19 +1,19 @@
 {
- "as_of": "2026-12-17",
- "generated": "2026-12-17 18:21 KST",
+ "as_of": "2026-12-18",
+ "generated": "2026-12-18 18:21 KST",
  "gate": {
   "open": false,
-  "nh_pct": 4.819277108433735,
-  "breadth": 0.7040695377321217
+  "nh_pct": 3.815261044176707,
+  "breadth": 0.7044646384828132
  },
  "ftd": {
   "코스피": {
    "in_correction": true,
    "last_ftd": "2026-11-27",
    "correction_start": "2026-12-11",
-   "rally_day": 1,
+   "rally_day": 2,
    "volume_used": true,
-   "as_of": "2026-12-17",
+   "as_of": "2026-12-18",
    "events": [
     "2025-04-07 조정",
     "2025-04-23 FTD",
@@ -43,7 +43,7 @@
    "correction_start": "2026-10-26",
    "rally_day": null,
    "volume_used": true,
-   "as_of": "2026-12-17",
+   "as_of": "2026-12-18",
    "events": [
     "2025-01-03 FTD",
     "2025-03-25 조정",
@@ -69,12 +69,7 @@
  "warnings": [],
  "universe": 2531,
  "coverage": 1.0,
- "groups_top": [
-  "소프트웨어 개발 및 공급업",
-  "컴퓨터 프로그래밍, 시스템 통합 및 관리업",
-  "항공 여객 운송업",
-  "플라스틱제품 제조업"
- ],
+ "groups_top": [],
  "accounts": {
   "A": {
    "nav": 99788750.0,
@@ -86,8 +81,8 @@
    "next_size": 0.025
   },
   "C": {
-   "nav": 99566250.0,
-   "total_ret": -0.004337499999999994,
+   "nav": 99593423.91304348,
+   "total_ret": -0.004065760869565116,
    "mdd": -0.002579126647217156,
    "n_open": 1,
    "n_closed": 2,
