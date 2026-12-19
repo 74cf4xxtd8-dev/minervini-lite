@@ -98,24 +98,54 @@ try:
 except Exception as e:
     out["errors"]["polling"] = repr(e)
 
-# 비교표
-lines = ["| 종목 | 날짜 | 일봉 | 정규(~15:30) | 15:30~16:00 | 16:00~ | 일봉/정규 |", "|---|---|---|---|---|---|---|"]
-for c in CODES:
-    for d8, b in sorted(out["minute"].get(c, {}).items())[-3:]:
-        d = f"{d8[:4]}-{d8[4:6]}-{d8[6:]}"
-        dv = out["daily"].get(c, {}).get(d)
-        ratio = f"{dv / b['reg']:.3f}" if dv and b["reg"] else "-"
-        lines.append(f"| {c} | {d} | {dv} | {b['reg']} | {b['close_auction']} | {b['after']} | {ratio} |")
-out["table"] = lines
-json.dump(out, open("aftermarket_result.json", "w"), ensure_ascii=False, indent=1)
-summ = os.environ.get("GITHUB_STEP_SUMMARY")
-if summ:
-    with open(summ, "a") as f:
-        f.write("\n".join(lines) + "\n\n```\n" + json.dumps(out["raw"], ensure_ascii=False)[:6000] + "\n```\n")
-print("\n".join(lines))
-print(json.dumps(out["raw"], ensure_ascii=False)[:6000])
-print(json.dumps(out["errors"], ensure_ascii=False)[:3000])
+# 비교표: fchart 분봉 거래량은 그날 누적값이다. 시각별 누적을 일봉과 비교한다.
+def fdr_daily_full(code):
+    import FinanceDataReader as fdr
+    df = fdr.DataReader(code, "2026-12-10")
+    return {str(i)[:10]: (int(r.Volume), float(r.Close)) for i, r in df.iterrows()}
 
+
+def cum_at(rows, d8):
+    pts = {}
+    for s in rows:
+        p = s.split("|")
+        if not p[0].startswith(d8) or p[-1] in ("null", ""):
+            continue
+        hm = int(p[0][8:12])
+        for name, lim in (("c1530", 1530), ("c1600", 1600), ("c1800", 1800), ("c1830", 1830), ("c2000", 2400)):
+            if hm <= lim:
+                pts[name] = (int(float(p[-1])), float(p[4]) if p[4] != "null" else None)
+    return pts
+
+
+lines = ["| 종목 | 날짜 | 일봉 거래량 | 15:30 누적 | 16:00 누적 | 18:30 누적 | 최종 누적 | 18:30/일봉 | 일봉 종가 | 15:30 가격 | 최종 가격 |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
+for c in CODES:
+    try:
+        rows = naver_minute(c)
+        dd = fdr_daily_full(c)
+    except Exception as e:
+        out["errors"][f"{c}:cmp"] = repr(e)
+        continue
+    for d in ["2026-12-16", "2026-12-17", "2026-12-18"]:
+        pts = cum_at(rows, d.replace("-", ""))
+        dv, dc = dd.get(d, (None, None))
+        g = lambda k, i=0: pts.get(k, (None, None))[i]
+        r = f"{g('c1830') / dv:.3f}" if dv and g('c1830') else "-"
+        lines.append(f"| {c} | {d} | {dv} | {g('c1530')} | {g('c1600')} | {g('c1830')} | {g('c2000')} | {r} | {dc} | {g('c1530', 1)} | {g('c2000', 1)} |")
+out["table"] = lines
+try:
+    r = requests.get("https://polling.finance.naver.com/api/realtime/domestic/stock/005930", headers=UA, timeout=20)
+    dj = r.json()["datas"][0]
+    out["raw"]["polling_keys"] = {k: (v if not isinstance(v, dict) else v) for k, v in dj.items()
+                                  if k in ("closePrice", "accumulatedTradingVolume", "overMarketPriceInfo", "localTradedAt")}
+except Exception as e:
+    out["errors"]["polling2"] = repr(e)
+for k in list(out["raw"]):
+    if k.startswith("api_minute") or k.startswith("fchart_minute") or k == "polling":
+        out["raw"].pop(k)
+json.dump(out, open("aftermarket_result.json", "w"), ensure_ascii=False, indent=1)
+print("\n".join(lines))
 
 def _notice(title: str, text: str):
     # 실행 기록 API(annotations)로 결과를 읽을 수 있게 남긴다
@@ -125,5 +155,5 @@ def _notice(title: str, text: str):
 
 
 _notice("table", "\n".join(lines))
-_notice("raw", json.dumps({k: v for k, v in out["raw"].items()}, ensure_ascii=False)[:14000])
+_notice("raw", json.dumps(out["raw"], ensure_ascii=False)[:7000])
 _notice("errors", json.dumps(out["errors"], ensure_ascii=False)[:3500] or "{}")
