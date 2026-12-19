@@ -112,18 +112,22 @@ def cum_at(rows, d8):
         if not p[0].startswith(d8) or p[-1] in ("null", ""):
             continue
         hm = int(p[0][8:12])
-        for name, lim in (("c1530", 1530), ("c1600", 1600), ("c1800", 1800), ("c1830", 1830), ("c2000", 2400)):
+        for name, lim in (("c1530", 1530), ("c1600", 1600), ("c1531", 1531), ("c1535", 1535), ("c1800", 1800), ("c1830", 1830), ("c2000", 2400)):
             if hm <= lim:
                 pts[name] = (int(float(p[-1])), float(p[4]) if p[4] != "null" else None)
     return pts
 
 
-lines = ["| 종목 | 날짜 | 일봉 거래량 | 15:30 누적 | 16:00 누적 | 18:30 누적 | 최종 누적 | 18:30/일봉 | 일봉 종가 | 15:30 가격 | 최종 가격 |",
+lines = ["| 종목 | 날짜 | 일봉 종가 | 15:30가 | 15:31가 | 15:35가 | 16:00가 | 18:30가 | 최종가 | 네이버 종가(12-18) |", "|---|---|---|---|---|---|---|---|---|---|"]
+lines0 = ["| 종목 | 날짜 | 일봉 거래량 | 15:30 누적 | 16:00 누적 | 18:30 누적 | 최종 누적 | 18:30/일봉 | 일봉 종가 | 15:30 가격 | 최종 가격 |",
          "|---|---|---|---|---|---|---|---|---|---|---|"]
+pc = {}
 for c in CODES:
     try:
         rows = naver_minute(c)
         dd = fdr_daily_full(c)
+        pj = requests.get(f"https://polling.finance.naver.com/api/realtime/domestic/stock/{c}", headers=UA, timeout=20).json()["datas"][0]
+        pc[c] = (pj.get("closePrice"), (pj.get("overMarketPriceInfo") or {}).get("overPrice"))
     except Exception as e:
         out["errors"][f"{c}:cmp"] = repr(e)
         continue
@@ -132,7 +136,8 @@ for c in CODES:
         dv, dc = dd.get(d, (None, None))
         g = lambda k, i=0: pts.get(k, (None, None))[i]
         r = f"{g('c1830') / dv:.3f}" if dv and g('c1830') else "-"
-        lines.append(f"| {c} | {d} | {dv} | {g('c1530')} | {g('c1600')} | {g('c1830')} | {g('c2000')} | {r} | {dc} | {g('c1530', 1)} | {g('c2000', 1)} |")
+        lines.append(f"| {c} | {d} | {dc} | {g('c1530', 1)} | {g('c1531', 1)} | {g('c1535', 1)} | {g('c1600', 1)} | {g('c1830', 1)} | {g('c2000', 1)} | {pc.get(c) if d == '2026-12-18' else ''} |")
+        lines0.append(f"| {c} | {d} | {dv} | {g('c1530')} | {g('c1600')} | {g('c1830')} | {g('c2000')} | {r} | {dc} | {g('c1530', 1)} | {g('c2000', 1)} |")
 out["table"] = lines
 try:
     r = requests.get("https://polling.finance.naver.com/api/realtime/domestic/stock/005930", headers=UA, timeout=20)
