@@ -115,3 +115,15 @@ if summ:
 print("\n".join(lines))
 print(json.dumps(out["raw"], ensure_ascii=False)[:6000])
 print(json.dumps(out["errors"], ensure_ascii=False)[:3000])
+
+
+def _notice(title: str, text: str):
+    # 실행 기록 API(annotations)로 결과를 읽을 수 있게 남긴다
+    for i in range(0, len(text), 3500):
+        chunk = text[i:i + 3500].replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+        print(f"::notice title={title}-{i // 3500}::{chunk}")
+
+
+_notice("table", "\n".join(lines))
+_notice("raw", json.dumps({k: v for k, v in out["raw"].items()}, ensure_ascii=False)[:14000])
+_notice("errors", json.dumps(out["errors"], ensure_ascii=False)[:3500] or "{}")
