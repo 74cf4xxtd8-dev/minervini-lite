@@ -1,0 +1,29 @@
+name: research-aftermarket
+
+# 애프터마켓 거래량 합산 여부 확인(읽기 전용, 공개 시세만). 연구 브랜치에서만 돈다. main에 병합하지 않는다.
+on:
+  push:
+    branches: ["research/aftermarket-volume"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python research/aftermarket_volume.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aftermarket
+          path: aftermarket_result.json
+          if-no-files-found: ignore
+          retention-days: 30

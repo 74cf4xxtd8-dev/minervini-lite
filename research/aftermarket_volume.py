@@ -1,0 +1,117 @@
+"""애프터마켓 거래량 합산 여부 확인 (읽기 전용, 공개 시세만).
+
+질문: 배치가 쓰는 네이버 일봉(FDR) 거래량에 16~20시 애프터마켓(KRX)·NXT 거래가 들어가는가?
+방법: 같은 종목·같은 날의
+  (1) FDR 일봉 거래량(배치와 같은 경로)
+  (2) 네이버 분봉 거래량을 시간대별로 나눈 합(09:00~15:30 / 15:30~16:00 / 16:00~20:00)
+을 비교한다. 분봉 형식을 모르면 원문 앞부분을 그대로 남긴다.
+결과: aftermarket_result.json + 실행 요약.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import traceback
+
+import requests
+
+CODES = ["005930", "000660", "035420", "005380", "068270",   # 코스피 대형
+         "247540", "086520", "196170", "028300", "263750",   # 코스닥 대형
+         "042700", "012450", "010140", "064350", "039030"]   # 거래 많은 중형
+UA = {"User-Agent": "Mozilla/5.0"}
+out: dict = {"daily": {}, "minute": {}, "raw": {}, "errors": {}}
+
+
+def fdr_daily(code: str):
+    import FinanceDataReader as fdr
+    df = fdr.DataReader(code, "2026-12-01")
+    return {str(i)[:10]: int(v) for i, v in df["Volume"].items()}
+
+
+def naver_minute(code: str):
+    """fchart 분봉: <item data="YYYYMMDDHHMM|o|h|l|c|v"/> 형식(없으면 원문 저장)."""
+    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=minute&count=3000&requestType=0"
+    t = requests.get(url, headers=UA, timeout=20).text
+    rows = re.findall(r'data="([^"]+)"', t)
+    if not rows:
+        out["raw"][f"{code}:fchart_minute"] = t[:600]
+    return rows
+
+
+def naver_api_minute(code: str, day: str):
+    url = (f"https://api.stock.naver.com/chart/domestic/item/{code}/minute"
+           f"?startDateTime={day}0800&endDateTime={day}2100")
+    r = requests.get(url, headers=UA, timeout=20)
+    return r.status_code, r.text
+
+
+def bucket(rows):
+    """분봉 행 → 날짜별 시간대 합. 거래량 칸이 누적인지 개별인지도 판단 근거를 남긴다."""
+    by = {}
+    for s in rows:
+        p = s.split("|")
+        ts, vol = p[0], p[-1]
+        if vol in ("null", ""):
+            continue
+        d, hm = ts[:8], int(ts[8:12]) if len(ts) >= 12 else -1
+        v = int(float(vol))
+        b = by.setdefault(d, {"reg": 0, "close_auction": 0, "after": 0, "pre": 0, "n": 0, "first": ts, "last": ts})
+        b["n"] += 1
+        b["last"] = ts
+        if hm < 900:
+            b["pre"] += v
+        elif hm <= 1530:
+            b["reg"] += v
+        elif hm < 1600:
+            b["close_auction"] += v
+        else:
+            b["after"] += v
+    return by
+
+
+for c in CODES:
+    try:
+        out["daily"][c] = fdr_daily(c)
+    except Exception as e:
+        out["errors"][f"{c}:daily"] = repr(e)
+    try:
+        rows = naver_minute(c)
+        out["minute"][c] = bucket(rows)
+        if c == CODES[0]:
+            out["raw"]["fchart_minute_sample_head"] = rows[:3]
+            out["raw"]["fchart_minute_sample_tail"] = rows[-40:]
+    except Exception as e:
+        out["errors"][f"{c}:minute"] = traceback.format_exc()[-400:]
+
+for day in ["20261218", "20261217"]:
+    try:
+        st, txt = naver_api_minute("005930", day)
+        out["raw"][f"api_minute_{day}"] = {"status": st, "head": txt[:800], "tail": txt[-800:]}
+    except Exception as e:
+        out["errors"][f"api_minute_{day}"] = repr(e)
+
+try:
+    r = requests.get("https://polling.finance.naver.com/api/realtime/domestic/stock/005930", headers=UA, timeout=20)
+    out["raw"]["polling"] = r.text[:1500]
+except Exception as e:
+    out["errors"]["polling"] = repr(e)
+
+# 비교표
+lines = ["| 종목 | 날짜 | 일봉 | 정규(~15:30) | 15:30~16:00 | 16:00~ | 일봉/정규 |", "|---|---|---|---|---|---|---|"]
+for c in CODES:
+    for d8, b in sorted(out["minute"].get(c, {}).items())[-3:]:
+        d = f"{d8[:4]}-{d8[4:6]}-{d8[6:]}"
+        dv = out["daily"].get(c, {}).get(d)
+        ratio = f"{dv / b['reg']:.3f}" if dv and b["reg"] else "-"
+        lines.append(f"| {c} | {d} | {dv} | {b['reg']} | {b['close_auction']} | {b['after']} | {ratio} |")
+out["table"] = lines
+json.dump(out, open("aftermarket_result.json", "w"), ensure_ascii=False, indent=1)
+summ = os.environ.get("GITHUB_STEP_SUMMARY")
+if summ:
+    with open(summ, "a") as f:
+        f.write("\n".join(lines) + "\n\n```\n" + json.dumps(out["raw"], ensure_ascii=False)[:6000] + "\n```\n")
+print("\n".join(lines))
+print(json.dumps(out["raw"], ensure_ascii=False)[:6000])
+print(json.dumps(out["errors"], ensure_ascii=False)[:3000])
