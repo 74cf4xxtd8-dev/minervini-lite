@@ -294,7 +294,11 @@ def make_hook(ctx: Ctx, jump_on: bool):
                 e = int(ev[0])
                 if t.half_idx is not None and t.half_idx >= e:
                     t.half_idx, t.r1 = None, None
-                t.status, t.exit_idx, t.exit_px, t.reason, t.last_idx = "closed", e, px_open(e, j), "jump", e
+                # 사후 수정(독립 검토 5, 2026-12-21): 사건일 시가는 미수정(감자·병합 뒤) 가격 단위일 수 있어
+                # 진입가와 비교할 수 없다. 사건 직전 마지막 유효 종가로 판다. 본 결과(1차 실행)에서 이 청산은 0건이라 수치는 같다.
+                pv = np.where(valid[:e, j])[0]
+                px = float(a.c[int(pv[-1]), j]) if len(pv) else t.entry_px
+                t.status, t.exit_idx, t.exit_px, t.reason, t.last_idx = "closed", e, px, "jump", e
         return t
 
     return hook

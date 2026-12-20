@@ -6,7 +6,9 @@ name: research-r1-survivorship
 on:
   push:
     branches: ["research/r1-survivorship"]
-    paths: ["research/r1_survivorship/r1.py", "research/r1_survivorship/r1_diag.py", ".github/workflows/research-r1-survivorship.yml"]
+    paths: ["research/r1_survivorship/r1.py", "research/r1_survivorship/r1_diag.py", "research/r1_survivorship/r1_post2.py",
+            "research/r1_survivorship/test_r1_hooks.py", "research/r1_survivorship/run_target.txt",
+            ".github/workflows/research-r1-survivorship.yml"]
 
 permissions: {}
 
@@ -31,15 +33,42 @@ jobs:
         run: pip install -r requirements.txt
       - name: Tests
         run: python -m pytest tests -q
+      - name: Research hook tests (synthetic data)
+        run: python -m pytest research/r1_survivorship -q
+      # 무엇을 돌릴지는 workflow 파일을 고치지 않고 research/r1_survivorship/run_target.txt 한 줄로 고른다.
+      #   main = r1.py(본 결과 results.*), diag = r1_diag.py(사후 1차 diag.json), post2 = r1_post2.py(사후 2차 post2.json)
+      - name: Pick target
+        id: pick
+        run: |
+          t=$(tr -d '[:space:]' < research/r1_survivorship/run_target.txt)
+          case "$t" in
+            main)  s=r1.py ;;
+            diag)  s=r1_diag.py ;;
+            post2) s=r1_post2.py ;;
+            *) echo "::error::unknown target '$t'"; exit 1 ;;
+          esac
+          echo "target=$t" >> "$GITHUB_OUTPUT"
+          echo "script=$s" >> "$GITHUB_OUTPUT"
+      # post2만: 모의 계좌 청산 거래의 종목 코드·청산일 두 열만 main에서 읽어 임시 폴더에 둔다(읽기 전용, 커밋 안 함).
+      - name: Ledger exit dates (read-only, code and exit_date only)
+        if: steps.pick.outputs.target == 'post2'
+        run: |
+          git fetch --depth=1 origin main
+          mkdir -p /tmp/ledger
+          for a in A C; do
+            git show "origin/main:ledger/$a/trades.csv" | python -c "import sys,pandas as pd; pd.read_csv(sys.stdin,usecols=['code','exit_date'],dtype=str).to_csv('/tmp/ledger/'+sys.argv[1]+'_trades.csv',index=False)" "$a" || true
+          done
       - name: Restore price cache
         id: cache
         uses: actions/cache/restore@v4
         with:
           path: r1cache
           key: r1-survivorship-prices-v1
-      # 1차 실행(본 결과 results.*)은 r1.py. 2차부터는 사후 진단만 돌린다(본 결과는 다시 만들지 않음).
-      - name: Diagnostics (post-hoc)
-        run: python research/r1_survivorship/r1_diag.py --cache r1cache --out research/r1_survivorship
+      - name: Run ${{ steps.pick.outputs.script }}
+        run: |
+          extra=""
+          if [ "${{ steps.pick.outputs.target }}" = "post2" ]; then extra="--ledger-dir /tmp/ledger"; fi
+          python "research/r1_survivorship/${{ steps.pick.outputs.script }}" --cache r1cache --out research/r1_survivorship $extra
       - name: Save price cache
         if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('r1cache/prices.csv.gz') != ''
         uses: actions/cache/save@v4
@@ -55,15 +84,17 @@ jobs:
       - name: Notices 3
         if: always()
         run: sed -n '19,27p' notices.txt || true
-      - name: Summary
+      - name: Notices 4
         if: always()
-        run: cat research/r1_survivorship/results.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: sed -n '28,36p' notices.txt || true
       - name: Commit results to research branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/r1_survivorship/results.json research/r1_survivorship/results.md research/r1_survivorship/delisted_trades.csv research/r1_survivorship/diag.json || exit 0
+          for f in results.json results.md delisted_trades.csv diag.json post2.json; do
+            if [ -f "research/r1_survivorship/$f" ]; then git add "research/r1_survivorship/$f"; fi
+          done
           git diff --cached --quiet && exit 0
-          git commit -m "research: R1 생존편향 재시험 결과(사후 진단)"
+          git commit -m "research: R1 생존편향 재시험 결과(${{ steps.pick.outputs.target }})"
           git push origin HEAD:${GITHUB_REF_NAME}
