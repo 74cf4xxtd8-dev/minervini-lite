@@ -93,7 +93,16 @@ def main(argv=None) -> int:
                            "paired": len(pair),
                            "engine_reasons": pd.Series([t.reason for t in hit]).value_counts().to_dict(),
                            "rules_reasons": pd.Series([b.reason for _, b in pair]).value_counts().to_dict()}
-                notes.append(f"::notice title=susp-{acc}::{json.dumps(st[acc], ensure_ascii=False)}")
+                pair.sort(key=lambda x: -x[1].ret)
+                st[acc]["top10"] = [[a.code, dates[a.entry_idx], dates[a.exit_idx], a.reason, round(float(a.ret), 3),
+                                     dates[b.exit_idx], b.reason, round(float(b.ret), 3),
+                                     int((~(V[a.exit_idx:b.exit_idx + 1, code_ix[a.code]] > 0)).sum())]
+                                    for a, b in pair[:10]]
+                st[acc]["rules_median_same_trades"] = float(np.median([b.ret for _, b in pair])) if pair else None
+                rest = [t.ret for t in mc[acc] if t.status == "closed" and t.entry_idx >= s
+                        and (t.code, t.entry_idx) not in {(a.code, a.entry_idx) for a, _ in pair}]
+                st[acc]["M0_mean_without_paired"] = float(np.mean(rest))
+                notes.append(f"::notice title=susp-{acc}::{json.dumps(st[acc], ensure_ascii=False)[:3000]}")
             o["suspended_exit_effect"] = st
         out[f"U{u}"] = o
         del c, mc
