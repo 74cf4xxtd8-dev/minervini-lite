@@ -135,8 +135,8 @@ def build_html(ctx: dict) -> str:
     g = ctx["gate"]
     parts = [f"<!doctype html><html lang='ko'><head><meta charset='utf-8'>"
              f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
-             f"<title>minervini-lite 모의 운영 현황</title><style>{CSS}</style></head><body><main>",
-             f"<h1>minervini-lite 모의 운영 현황</h1>",
+             f"<title>trend-following 모의 운영 현황</title><style>{CSS}</style></head><body><main>",
+             f"<h1>trend-following 모의 운영 현황</h1>",
              f"<p class='muted'>기준일 {d} 종가 · 갱신 {html.escape(ctx['generated'])} · "
              f"모의(PAPER) · 실자금 0원 · 모의 시작 {K.PAPER_START}</p>"]
     for w in ctx.get("warnings", []):
@@ -204,8 +204,8 @@ def build_html(ctx: dict) -> str:
                for r in ctx["gate_history"]]
     parts.append("<h2>시장 게이트 최근 20거래일</h2>" + _table(["날짜", "신고가 비율", "20일선 위", "게이트"], gh_rows))
 
-    parts.append("<p class='muted' style='margin-top:2rem'>규칙: <a href='https://github.com/74cf4xxtd8-dev/minervini-lite/blob/main/docs/plan.md'>계획</a> · "
-                 "<a href='https://github.com/74cf4xxtd8-dev/minervini-lite/tree/main/docs/decisions'>결정 기록</a> · "
+    parts.append("<p class='muted' style='margin-top:2rem'>규칙: <a href='https://github.com/74cf4xxtd8-dev/trend-following/blob/main/docs/plan.md'>계획</a> · "
+                 "<a href='https://github.com/74cf4xxtd8-dev/trend-following/tree/main/docs/decisions'>결정 기록</a> · "
                  "데이터: FinanceDataReader(네이버 일봉, KRX 목록 캐시) · 투자 권유가 아닙니다.</p>")
     parts.append("</main></body></html>")
     return "".join(parts)
@@ -213,7 +213,7 @@ def build_html(ctx: dict) -> str:
 
 def telegram_text(ctx: dict, page_url: str) -> str:
     g = ctx["gate"]
-    lines = [f"[minervini-lite 모의] {ctx['as_of']}",
+    lines = [f"[trend-following 모의] {ctx['as_of']}",
              f"게이트 {'열림' if g['open'] else '닫힘'} (신고가 {g['nh_pct']:.1f}%/{K.GATE_NH_PCT:.0f}%, "
              f"20일선 위 {g['breadth'] * 100:.0f}%/{K.GATE_BREADTH * 100:.0f}%)"]
     for acc, a in ctx["accounts"].items():
