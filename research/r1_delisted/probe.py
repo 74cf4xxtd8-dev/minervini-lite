@@ -338,173 +338,240 @@ def terms(out: dict) -> None:
         res["robots " + host] = (r.text[:300] if r is not None and r.status_code == 200 else short(r, err))
 
 
-# ---------------------------------------------------------------- main
+# ---------------------------------------------------------------- 2차 시험
+def raw_naver_day(code: str, pages: list[int]) -> pd.DataFrame:
+    """네이버 일별시세 페이지(finance.naver.com/item/sise_day). 수정 전 실제 가격으로 알려짐 → 비교용."""
+    out = []
+    for pg in pages:
+        r = requests.get(f"https://finance.naver.com/item/sise_day.naver?code={code}&page={pg}",
+                         headers=dict(UA, Referer="https://finance.naver.com/"), timeout=20)
+        try:
+            t = pd.read_html(io.StringIO(r.text))[0].dropna()
+        except Exception:
+            continue
+        t.columns = ["Date", "Close", "Diff", "Open", "High", "Low", "Volume"]
+        out.append(t)
+    if not out:
+        return pd.DataFrame()
+    df = pd.concat(out)
+    df["Date"] = pd.to_datetime(df["Date"], format="%Y.%m.%d", errors="coerce")
+    df = df.dropna(subset=["Date"]).drop_duplicates("Date").set_index("Date").sort_index()
+    for c in ["Close", "Open", "High", "Low", "Volume"]:
+        df[c] = pd.to_numeric(df[c].astype(str).str.replace(",", ""), errors="coerce")
+    return df
+
+
+def sisejson_range(code: str, start: str) -> pd.DataFrame:
+    url = (f"https://api.finance.naver.com/siseJson.naver?symbol={code}&requestType=1"
+           f"&startTime={start}&endTime={TODAY:%Y%m%d}&timeframe=day")
+    r = requests.get(url, headers=UA, timeout=30)
+    rows = re.findall(r'\["(\d{8})",\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)', r.text)
+    df = pd.DataFrame(rows, columns=["Date", "Open", "High", "Low", "Close", "Volume"])
+    if len(df) == 0:
+        return df
+    df["Date"] = pd.to_datetime(df["Date"], format="%Y%m%d")
+    return df.set_index("Date").astype(float).sort_index()
+
+
+def krx_raw(out: dict) -> None:
+    res = out.setdefault("krx_direct", {})
+    for scheme in ["http", "https"]:
+        url = f"{scheme}://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
+        r, sec, err = http("POST", url, timeout=40, headers=KRX_HDR,
+                           data={"mktsel": "ALL", "searchText": "", "bld": "dbms/comm/finder/finder_listdelisu"})
+        res[f"finder_listdelisu_{scheme}"] = dict(short(r, err), sec=sec)
+        r, sec, err = http("POST", url, timeout=40, headers=KRX_HDR,
+                           data={"bld": "dbms/MDC/STAT/issue/MDCSTAT23801", "mktId": "ALL", "isuCd": "ALL",
+                                 "isuCd2": "ALL", "strtDd": "20240101", "endDd": "20241231", "share": "1",
+                                 "csvxls_isNo": "false"})
+        res[f"MDCSTAT23801_{scheme}"] = dict(short(r, err), sec=sec)
+    r, sec, err = http("GET", "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd", timeout=30, headers=UA)
+    res["main_page"] = dict(short(r, err), sec=sec)
+
+
+def github_alt(out: dict) -> None:
+    res = out.setdefault("github_alt", {})
+    r, _, err = http("GET", "https://api.github.com/users/FinanceData/repos?per_page=100&sort=pushed", headers=GH)
+    if r is not None and r.status_code == 200:
+        res["financedata_repos"] = [(x["name"], x["pushed_at"][:10], x.get("size")) for x in r.json()][:60]
+    r, _, err = http("GET", "https://api.github.com/search/repositories?q=marcap&sort=stars&per_page=15", headers=GH)
+    if r is not None and r.status_code == 200:
+        res["search_marcap"] = [(x["full_name"], x["pushed_at"][:10], x.get("stargazers_count"), (x.get("license") or {}).get("spdx_id"))
+                                for x in r.json().get("items", [])]
+    # fdr_krx_data_cache 구조(상장목록 일별 스냅샷이 언제부터 있는지)
+    r, _, err = http("GET", "https://api.github.com/repos/FinanceData/fdr_krx_data_cache/git/trees/master", headers=GH)
+    if r is not None and r.status_code == 200:
+        top = {x["path"]: x["sha"] for x in r.json()["tree"]}
+        res["cache_top"] = list(top)
+        if "data" in top:
+            r2, _, _ = http("GET", f"https://api.github.com/repos/FinanceData/fdr_krx_data_cache/git/trees/{top['data']}", headers=GH)
+            data = {x["path"]: x["sha"] for x in r2.json()["tree"]}
+            res["cache_data"] = list(data)
+            for sub in ["listing", "marcap", "price", "stock"]:
+                if sub in data:
+                    r3, _, _ = http("GET", f"https://api.github.com/repos/FinanceData/fdr_krx_data_cache/git/trees/{data[sub]}", headers=GH)
+                    ent = {x["path"]: x["sha"] for x in r3.json()["tree"]}
+                    res[f"cache_{sub}"] = list(ent)[:30]
+                    for k, sha in list(ent.items())[:12]:
+                        r4, _, _ = http("GET", f"https://api.github.com/repos/FinanceData/fdr_krx_data_cache/git/trees/{sha}", headers=GH)
+                        if r4 is not None and r4.status_code == 200:
+                            names = sorted(x["path"] for x in r4.json()["tree"])
+                            res[f"cache_{sub}/{k}"] = {"n": len(names), "first": names[:3], "last": names[-2:],
+                                                       "truncated": r4.json().get("truncated")}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="research/r1_delisted")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    prev = {}
+    p1 = os.path.join(a.out, "results_run1.json")
+    if os.path.exists(p1):
+        prev = json.load(open(p1, encoding="utf-8"))
+    pj = os.path.join(a.out, "results.json")
     out: dict = {"run_at_kst": str(dt.datetime.utcnow() + dt.timedelta(hours=9)), "today": str(TODAY.date())}
     t0 = time.time()
-
-    try:
-        terms(out)
-    except Exception as e:
-        out["terms_error"] = repr(e)
-
-    # 1) 상장폐지 목록
-    dl = None
-    try:
-        dl = delisting_list(out)
-    except Exception:
-        out["delisting_list_error"] = traceback.format_exc()[-600:]
-    kind_df = out.get("delisting_list", {}).pop("_kind_df", None)
-    sample = pd.DataFrame()
-    universe = pd.DataFrame()
-    if dl is not None and len(dl):
+    for name, fn in [("terms", terms), ("krx", krx_raw), ("github_alt", github_alt)]:
         try:
-            sample, universe = pick_sample(dl)
-            cats = universe["cat"].value_counts().to_dict()
-            years = universe["DelistingDate"].dt.year.value_counts().sort_index().to_dict()
-            out["delisting_universe"] = {"n_2016_on_common": int(len(universe)), "by_cat": cats,
-                                         "by_year": {int(k): int(v) for k, v in years.items()},
-                                         "reason_top": universe["Reason"].astype(str).value_counts().head(15).to_dict()}
+            fn(out)
         except Exception:
-            out["pick_error"] = traceback.format_exc()[-600:]
-    rows = []
-    if len(sample):
-        for _, s in sample.iterrows():
-            rows.append({"code": s["Symbol"], "name": str(s.get("Name")), "market": str(s.get("Market")),
-                         "delist": str(pd.Timestamp(s["DelistingDate"]).date()), "reason": str(s.get("Reason"))[:60],
-                         "cat": s["cat"], "to": str(s.get("ToSymbol", ""))})
-    have = {r["code"] for r in rows}
-    for c, nm in FALLBACK.items():
-        if c not in have:
-            dd = None
-            if len(universe) and c in set(universe["Symbol"]):
-                u = universe[universe["Symbol"] == c].iloc[0]
-                dd, rs, cat = str(u["DelistingDate"].date()), str(u["Reason"])[:60], u["cat"]
-            else:
-                rs, cat = nm, "예비"
-            rows.append({"code": c, "name": nm, "market": "", "delist": dd, "reason": rs, "cat": cat, "to": ""})
-    log(f"표본 {len(rows)}종목")
+            out[f"{name}_error"] = traceback.format_exc()[-500:]
 
-    # 2) 네이버·FDR·KRX
-    per = {}
-    naver_frames = {}
-    for r in rows + [{"code": c, "name": n, "delist": None, "ref": True} for c, n in REFS.items()]:
-        c = r["code"]
-        dd = pd.Timestamp(r["delist"]) if r.get("delist") else None
-        p = {}
-        for name, fn in [("naver_sise", naver_sise), ("naver_sisejson", naver_sisejson)]:
-            t = time.time()
-            try:
-                df = fn(c)
-                p[name] = describe(df, dd)
-                p[name]["sec"] = round(time.time() - t, 2)
-                if name == "naver_sise" and len(df):
-                    naver_frames[c] = df
-                if name == "naver_sisejson" and len(df) and c in naver_frames:
-                    p["sise_vs_sisejson"] = compare(df["Close"], naver_frames[c]["Close"])
-            except Exception as e:
-                p[name] = {"error": f"{type(e).__name__}: {str(e)[:120]}"}
-        if not r.get("ref") or c == "005930":
-            t = time.time()
-            try:
-                df = fdr_krx_delisting(c)
-                p["fdr_krx_delisting"] = describe(df, dd)
-                p["fdr_krx_delisting"]["sec"] = round(time.time() - t, 2)
-                if len(df):
-                    p["_krx_df"] = df
-            except Exception as e:
-                p["fdr_krx_delisting"] = {"error": f"{type(e).__name__}: {str(e)[:160]}"}
-        per[c] = p
-        time.sleep(0.2)
-
-    # 3) marcap
-    codes = {r["code"] for r in rows} | set(REFS)
-    mc = pd.DataFrame()
-    last_date = {}
+    # 상장폐지 목록(FDR 캐시) 전체 분포 + KIND 연도 분포
+    import FinanceDataReader as fdr
+    dl = fdr.StockListing("KRX-DELISTING")
+    dl["DelistingDate"] = pd.to_datetime(dl["DelistingDate"], errors="coerce")
+    d16 = dl[dl["DelistingDate"] >= TEST_FROM]
+    out["fdr_delisting_all_2016"] = {
+        "n": int(len(d16)),
+        "by_year": d16["DelistingDate"].dt.year.value_counts().sort_index().astype(int).to_dict(),
+        "by_market": d16["Market"].astype(str).value_counts().to_dict(),
+        "by_secugroup": d16["SecuGroup"].astype(str).value_counts().head(8).to_dict(),
+        "by_kind": d16["Kind"].astype(str).value_counts().head(8).to_dict(),
+        "min_date_all": str(dl["DelistingDate"].min().date()), "n_all": int(len(dl)),
+        "by_year_all_tail": dl["DelistingDate"].dt.year.value_counts().sort_index().astype(int).tail(20).to_dict(),
+    }
     try:
-        files = marcap_files(out)
-        if files and time.time() - t0 < 600:
-            mc, last_date, _ = load_marcap(files, codes, out)
+        kd = {"method": "searchDelCompanySub", "currentPageSize": "5000", "pageIndex": "1", "orderMode": "2",
+              "orderStat": "D", "searchMode": "", "searchCodeType": "", "searchCorpName": "", "marketType": "",
+              "fromDate": "2016-01-01", "toDate": TODAY.strftime("%Y-%m-%d")}
+        r = requests.post("https://kind.krx.co.kr/investwarn/delcompany.do", data=kd, timeout=30,
+                          headers=dict(UA, Referer="https://kind.krx.co.kr/investwarn/delcompany.do?method=searchDelCompanyMain"))
+        k = pd.read_html(io.StringIO(r.text))[0]
+        k.columns = ["No", "Name", "Date", "Reason", "Note"][:len(k.columns)]
+        k["Date"] = pd.to_datetime(k["Date"], errors="coerce")
+        names16 = set(d16["Name"].astype(str))
+        out["kind_2016"] = {"n": int(len(k)), "by_year": k["Date"].dt.year.value_counts().sort_index().astype(int).to_dict(),
+                            "name_in_fdr": int(k["Name"].astype(str).isin(names16).sum()),
+                            "not_in_fdr_sample": k[~k["Name"].astype(str).isin(names16)].head(12)[["Name", "Date", "Reason"]].astype(str).values.tolist()}
     except Exception:
-        out["marcap_error"] = traceback.format_exc()[-800:]
+        out["kind_error"] = traceback.format_exc()[-400:]
 
-    # 상장폐지 목록 전체 대비 marcap 수록률(폐지일 30일 이내 마지막 거래 존재)
-    if len(universe) and last_date:
-        ld = universe["Symbol"].map(lambda c: last_date.get(c))
-        gap = (universe["DelistingDate"] - pd.to_datetime(ld)).dt.days
-        within = gap.between(-3, 60)
-        out["marcap"]["coverage"] = {
-            "universe": int(len(universe)), "present_any": int(ld.notna().sum()),
-            "last_trade_within_60d_of_delist": int(within.sum()),
-            "by_cat": universe.assign(ok=within).groupby("cat")["ok"].mean().round(3).to_dict(),
-            "gap_quantiles": gap.dropna().quantile([0.1, 0.5, 0.9]).round(0).to_dict(),
-        }
+    # 표본 판정 대상: 2016년 이후 보통주(주권, 코드 끝 0) 전체 → 네이버 siseJson 수록률
+    u = d16.copy()
+    u["Symbol"] = u["Symbol"].astype(str).str.zfill(6)
+    u = u[u["Symbol"].str.match(r"^\d{5}0$") & u["Market"].astype(str).str.contains("KOSPI|KOSDAQ")]
+    u["cat"] = u["Reason"].map(classify)
+    u["spac"] = u["Name"].astype(str).str.contains("스팩|SPAC", case=False)
+    from concurrent.futures import ThreadPoolExecutor
 
-    # 4) 표본별 marcap + 수정주가 비교
-    for r in rows + [{"code": c, "name": n, "delist": None} for c, n in REFS.items()]:
-        c = r["code"]
-        p = per.setdefault(c, {})
-        dd = pd.Timestamp(r["delist"]) if r.get("delist") else None
-        g = mc[mc["Code"] == c] if len(mc) else pd.DataFrame()
-        if len(g):
-            raw = g.sort_values("Date").set_index("Date")
-            p["marcap"] = describe(raw[["Close", "Volume"]], dd)
-            adj = marcap_adjusted(g)
-            p["marcap_adj_events"] = adj.attrs.get("events", [])[:12] if len(adj) else "no Changes col"
-            if c in naver_frames:
-                nv = naver_frames[c]["Close"]
-                p["naver_vs_marcap_raw"] = compare(nv, pd.to_numeric(raw["Close"], errors="coerce"))
-                if len(adj):
-                    p["naver_vs_marcap_adj"] = compare(nv, adj["Close"])
-                    p["naver_vs_marcap_adj_vol"] = compare(naver_frames[c]["Volume"].astype(float), adj["Volume"])
-            kd = p.get("_krx_df")
-            if kd is not None and len(kd):
-                p["krxdelist_vs_marcap_raw"] = compare(pd.to_numeric(kd["Close"], errors="coerce"),
-                                                       pd.to_numeric(raw["Close"], errors="coerce"))
-        else:
-            p["marcap"] = {"rows": 0}
-        p.pop("_krx_df", None)
-    for r in rows:
-        r.update(per.get(r["code"], {}))
-    out["sample"] = rows
-    out["refs"] = {c: dict(name=n, **per.get(c, {})) for c, n in REFS.items()}
+    def one(row):
+        try:
+            df = sisejson_range(row.Symbol, "20150101")
+        except Exception as e:
+            return row.Symbol, {"err": type(e).__name__}
+        d = describe(df, row.DelistingDate)
+        return row.Symbol, d
+
+    t = time.time()
+    with ThreadPoolExecutor(6) as ex:
+        res = dict(ex.map(one, list(u.itertuples())))
+    u["rows"] = u["Symbol"].map(lambda c: res.get(c, {}).get("rows", 0))
+    u["gap"] = u["Symbol"].map(lambda c: res.get(c, {}).get("gap_days_to_delist"))
+    u["ok"] = (u["rows"] > 0) & u["gap"].between(0, 10)
+    out["naver_universe"] = {
+        "n": int(len(u)), "sec": round(time.time() - t, 1), "errors": sum(1 for v in res.values() if "err" in v),
+        "has_rows": int((u["rows"] > 0).sum()), "ok_last_within_10d": int(u["ok"].sum()),
+        "by_cat": u.groupby("cat")["ok"].agg(["mean", "size"]).round(3).to_dict(),
+        "by_year": u.groupby(u["DelistingDate"].dt.year)["ok"].agg(["mean", "size"]).round(3).to_dict(),
+        "spac": int(u["spac"].sum()), "non_spac_ok": round(float(u.loc[~u["spac"], "ok"].mean()), 3),
+        "fail_list": u.loc[~u["ok"], ["Symbol", "Name", "DelistingDate", "Reason", "rows", "gap"]].astype(str).values.tolist()[:40],
+        "gap_quantiles": u["gap"].dropna().quantile([0.5, 0.9, 1.0]).to_dict(),
+    }
+    log(f"naver universe: {out['naver_universe']['ok_last_within_10d']}/{len(u)}")
+
+    # 네이버 sise.nhn 3000행 한도, siseJson 긴 구간
+    lim = {}
+    for c in ["005930", "003940", "008020"]:
+        try:
+            lim[c] = {"sise_count6000": describe(naver_sise(c)), "sisejson_1990": describe(sisejson_range(c, "19900101"))}
+        except Exception as e:
+            lim[c] = repr(e)
+    out["naver_limits"] = lim
+
+    # 수정주가 여부: 네이버 차트(sise/siseJson) vs 네이버 일별시세 페이지 vs 알려진 원주가
+    adj = {}
+    known = {"005930": [("2018-04-30", 2650000), ("2016-01-04", 1205000)], "035720": [("2021-04-09", 559000)]}
+    for c in ["005930", "035720"]:
+        sj = sisejson_range(c, "20150101")
+        adj[c] = {"sisejson": {d: float(sj["Close"].get(pd.Timestamp(d), np.nan)) for d, _ in known[c]},
+                  "known_raw": dict(known[c]),
+                  "vol": {d: float(sj["Volume"].get(pd.Timestamp(d), np.nan)) for d, _ in known[c]}}
+    # 일별시세 페이지(최근 3페이지)와 차트 비교: 같은 날 같은 값인지
+    for c in ["005930", "048260", "117930"]:
+        try:
+            rd = raw_naver_day(c, [1, 2, 3])
+            sj = sisejson_range(c, "20150101")
+            adj[f"{c}_sise_day"] = {"rows": int(len(rd)), "range": [str(rd.index.min().date()) if len(rd) else None,
+                                                                    str(rd.index.max().date()) if len(rd) else None],
+                                    "vs_chart_close": compare(rd["Close"], sj["Close"]) if len(rd) else None}
+        except Exception as e:
+            adj[f"{c}_sise_day"] = repr(e)[:200]
+    # 상장폐지 종목의 과거 분할·무상증자가 차트에 반영돼 있는지: 하루 등락이 -45%보다 큰 날(가격제한폭 30% 밖) 찾기
+    sample_codes = u[~u["spac"]].sort_values("DelistingDate")["Symbol"].tolist()
+    t = time.time()
+    with ThreadPoolExecutor(6) as ex:
+        frames = dict(ex.map(lambda c: (c, sisejson_range(c, "20150101")), sample_codes))
+    big = []
+    for c, df in frames.items():
+        if len(df) < 2:
+            continue
+        rr = df["Close"].pct_change()
+        rr = rr[(df.index >= TEST_FROM)]
+        bad = rr[(rr < -0.31) | (rr > 0.31)]
+        # 연속 거래일 사이(거래정지 후 재개는 제외하기 위해 간격 5일 이하만)
+        gaps = df.index.to_series().diff().dt.days.reindex(bad.index)
+        bad = bad[gaps <= 5]
+        for d, v in bad.items():
+            big.append([c, str(d.date()), round(float(v), 3)])
+    out["delisted_jumps_over_30pct"] = {"codes_checked": len(frames), "n": len(big), "list": big[:40],
+                                        "sec": round(time.time() - t, 1)}
+    out["adjusted_check"] = adj
+    out["prev_run_sample"] = [(r["code"], r["name"], r["delist"], r["cat"], r.get("naver_sise", {}).get("rows"),
+                               r.get("naver_sise", {}).get("first"), r.get("naver_sise", {}).get("last"),
+                               r.get("naver_sise", {}).get("gap_days_to_delist"), r.get("naver_sise", {}).get("vol_pos"))
+                              for r in prev.get("sample", [])]
+    out["prev_run_delisting_list"] = prev.get("delisting_list")
     out["elapsed_sec"] = round(time.time() - t0, 1)
-
-    # 저장
-    with open(os.path.join(a.out, "results.json"), "w", encoding="utf-8") as f:
+    with open(pj, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1, default=str)
-    write_md(out, os.path.join(a.out, "results.md"))
+    with open(os.path.join(a.out, "results.md"), "w", encoding="utf-8") as f:
+        f.write("# R1 원자료 (2차)\n\n```\n" + json.dumps(out, ensure_ascii=False, indent=1, default=str)[:60000] + "\n```\n")
 
-    # 주석(단계당 10개 한도 → 핵심만)
-    dlr = out.get("delisting_list", {})
-    notice("delisting list", "; ".join(f"{k}={v.get('ok')}/{v.get('rows', v.get('status', v.get('error','')))}"
-                                        for k, v in dlr.items() if isinstance(v, dict)))
-    notice("universe", json.dumps(out.get("delisting_universe", {}).get("by_cat", {}), ensure_ascii=False))
-
-    def cnt(key):
-        return sum(1 for r in rows if r.get(key, {}).get("rows", 0) > 0)
-    notice("delisted sample coverage", f"n={len(rows)} naver_sise={cnt('naver_sise')} naver_sisejson={cnt('naver_sisejson')} "
-           f"fdr_krx_delisting={cnt('fdr_krx_delisting')} marcap={cnt('marcap')}")
-    notice("marcap", json.dumps({k: out.get("marcap", {}).get(k) for k in ["repo", "coverage"]}, ensure_ascii=False, default=str)[:900])
-    notice("marcap cols", str(out.get("marcap", {}).get("columns")) + " last=" +
-           str(max([v.get("last", "") for v in out.get("marcap", {}).get("per_year", {}).values()] or [""])))
-    refl = []
-    for c, v in out["refs"].items():
-        refl.append(f"{c} raw={v.get('naver_vs_marcap_raw', {}).get('match_0.5%')} adj={v.get('naver_vs_marcap_adj', {}).get('match_0.5%')} "
-                    f"vol={v.get('naver_vs_marcap_adj_vol', {}).get('match_0.5%')}")
-    notice("adj consistency (naver vs marcap)", " | ".join(refl))
-    smp = [f"{r['code']}:{r.get('delist')}:{r['cat'][:2]}:nv{r.get('naver_sise',{}).get('rows',0)}"
-           f":mc{r.get('marcap',{}).get('rows',0)}g{r.get('marcap',{}).get('gap_days_to_delist','')}"
-           f":kx{r.get('fdr_krx_delisting',{}).get('rows', 'E')}" for r in rows]
-    notice("sample", " ".join(smp)[:1000])
-    notice("elapsed", f"{out['elapsed_sec']}s")
-    for t, m in NOTICES:
+    nu = out["naver_universe"]
+    notice("naver universe", f"ok={nu['ok_last_within_10d']}/{nu['n']} has_rows={nu['has_rows']} non_spac_ok={nu['non_spac_ok']} sec={nu['sec']} err={nu['errors']}")
+    notice("naver by_year", json.dumps(nu["by_year"], default=str)[:900])
+    notice("fdr delisting 2016", json.dumps(out["fdr_delisting_all_2016"]["by_year"], default=str) + " " + json.dumps(out["fdr_delisting_all_2016"]["by_market"], ensure_ascii=False))
+    notice("kind 2016", json.dumps({k: v for k, v in out.get("kind_2016", {}).items() if k != "not_in_fdr_sample"}, default=str)[:900])
+    notice("adjusted", json.dumps(adj, default=str)[:950])
+    notice("jumps", json.dumps(out["delisted_jumps_over_30pct"], default=str)[:950])
+    notice("krx", json.dumps({k: (v.get("status"), v.get("error", "")[:60], v.get("head", "")[:60]) for k, v in out.get("krx_direct", {}).items()}, ensure_ascii=False)[:950])
+    notice("github alt", json.dumps({k: out.get("github_alt", {}).get(k) for k in ["search_marcap", "cache_data", "cache_listing"]}, ensure_ascii=False, default=str)[:950])
+    notice("limits", json.dumps(lim, default=str)[:700] + f" elapsed={out['elapsed_sec']}")
+    for t_, m in NOTICES:
         m = m.replace("%", "%25").replace("\r", "").replace("\n", " ")
-        print(f"::notice title={t}::{m}")
+        print(f"::notice title={t_}::{m}")
     return 0
 
 
