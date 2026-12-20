@@ -185,7 +185,7 @@ def test_daily_run_end_to_end(tmp_path):
     assert (tmp_path / "ledger" / "last_date.txt").read_text().strip() == out["as_of"]
     again = daily.run(tmp_path / "ledger", tmp_path / "site", False, now, None, **kw)
     assert again["status"] == "already_done"
-    assert "[minervini-lite 모의]" in out["telegram"]
+    assert "[trend-following 모의]" in out["telegram"]
 
     # 업종 목록을 못 받아도 배치는 처리되고 그룹 기록만 비거나 '정보 없음'으로 남는다
     def boom():

@@ -25,7 +25,7 @@ from minervini.trades import arrays, c_orders, candidates_a, candidates_c
 from minervini.universe import common_stocks
 
 KST = dt.timezone(dt.timedelta(hours=9))
-PAGE_URL = "https://74cf4xxtd8-dev.github.io/minervini-lite/"
+PAGE_URL = "https://74cf4xxtd8-dev.github.io/trend-following/"
 LAST_SCHEDULE = "11 14 * * 1-5"   # 마지막 재시도(23:11 KST). daily.yml 마지막 cron과 같아야 함
 FTD_START = "2011-12-01"          # FTD 상태는 긴 기간으로 계산(검증 기준과 같은 출발점)
 
@@ -381,7 +381,7 @@ def main(argv=None) -> int:
     elif status == "data_incomplete":
         print(out["message"])
         if out.get("notify") and not args.no_telegram:
-            print("telegram:", send_telegram(f"[minervini-lite] ⚠ {out['message']}"))
+            print("telegram:", send_telegram(f"[trend-following] ⚠ {out['message']}"))
     return 0
 
 
