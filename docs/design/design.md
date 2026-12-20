@@ -68,7 +68,7 @@ flowchart TB
 | 8 | 과거 기록 비교: 기준일 이전 청산 거래가 지난 기록과 다르면 경고 | 가격 수정 감지 |
 | 9 | 기록(`ledger/`), 현황 페이지(`site/`), Telegram | 그룹 기록은 실패해도 배치 계속 |
 
-- 결과 상태: `processed`(기록·배포·알림), `already_done`(아무것도 안 함), `data_incomplete`(마지막 회차 21:11이면 Telegram 경고).
+- 결과 상태: `processed`(기록·배포·알림), `already_done`(아무것도 안 함), `data_incomplete`(마지막 회차 23:11이면 Telegram 경고).
 - 기록 커밋과 Pages 배포는 `processed`일 때만 한다.
 
 ## 5. 모의 체결 규칙
@@ -103,7 +103,7 @@ flowchart TB
 | 파일 | 언제 | 하는 일 | 권한 |
 |---|---|---|---|
 | `ci.yml` | PR, main push | `python -m pytest tests -q` (Python 3.12) | 읽기 |
-| `daily.yml` | 평일 18:11·19:41·21:11 KST 예약, 수동 실행(`force` 선택), `test/**` 브랜치 push | 테스트 → 배치 → (`processed`면) `ledger/` 커밋 → Pages 배포 | 실행 job만 `contents: write`, 배포 job만 `pages`·`id-token` |
+| `daily.yml` | 평일 20:41·21:41·23:11 KST 예약(2026-12-20 변경), 수동 실행(`force` 선택), `test/**` 브랜치 push | 테스트 → 배치 → (`processed`면) `ledger/` 커밋 → Pages 배포 | 실행 job만 `contents: write`, 배포 job만 `pages`·`id-token` |
 | `probe.yml` | 수동, `c1-probe` push | C1 접속 시험 | 읽기 |
 
 - 테스트가 실패하면 배치를 돌리지 않는다.
@@ -111,13 +111,13 @@ flowchart TB
 - Pages 배포는 실패해도 배치 결과(기록·알림)를 유지한다(`continue-on-error`).
 - 같은 시각에 두 번 돌지 않게 `concurrency: daily`.
 - 예약 실행은 cron 줄을 마지막으로 바꾼 계정에 묶인다. **cron을 바꾸는 PR은 소유자가 GitHub 화면에서 직접 병합한다**(`docs/decisions/2026-11-30-schedule-owner.md`).
-- 보조: Claude 예약 작업이 평일 18:20 KST에 `ledger/last_date.txt`를 보고, 오늘 처리가 안 됐고 실행 중인 것도 없으면 `daily`를 한 번 실행 요청한다(2026-12-02~).
+- 보조: Claude 예약 작업이 평일 20:50 KST에(2026-12-20 변경, 전에는 18:20) `ledger/last_date.txt`를 보고, 오늘 처리가 안 됐고 실행 중인 것도 없으면 `daily`를 한 번 실행 요청한다(2026-12-02~).
 
 ## 8. 실패 방식과 안전장치
 
 | 상황 | 동작 | 사람이 볼 것 |
 |---|---|---|
-| 일봉 수집 실패 > 2% | 그날 처리 안 함 | 21:11 회차 Telegram 경고 |
+| 일봉 수집 실패 > 2% | 그날 처리 안 함 | 23:11 회차 Telegram 경고 |
 | 최신일 데이터 < 95% | 그날 처리 안 함 | 같음 |
 | 상장목록 그날 캐시 없음 | 최근 캐시 사용, 사유 기록 | 페이지·요약의 대체 표시 |
 | 예약 실행 누락 | 다음 실행이 처음부터 다시 계산 | 저녁 요약이 안 오면 멈춘 것 |
