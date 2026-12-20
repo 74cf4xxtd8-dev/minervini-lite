@@ -214,6 +214,16 @@ def test_daily_skips_incomplete_data(tmp_path):
     assert not (tmp_path / "l" / "last_date.txt").exists()
 
 
+
+def test_last_schedule_matches_workflow_last_cron():
+    """불완전 데이터 텔레그램 경고는 마지막 회차에서만 간다 → daily.yml의 마지막 cron과 같아야 한다."""
+    import re
+    from pathlib import Path
+    yml = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily.yml").read_text(encoding="utf-8")
+    crons = re.findall(r'-\s*cron:\s*"([^"]+)"', yml)
+    assert crons, "daily.yml에서 cron 줄을 못 찾음"
+    assert daily.LAST_SCHEDULE == crons[-1]
+
 # ---------- FTD(기록용) ----------
 def test_ftd_state_machine():
     from minervini import ftd
