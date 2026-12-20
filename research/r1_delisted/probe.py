@@ -472,7 +472,7 @@ def main() -> int:
         if ok.any():
             liq += 1
         halt.append(float((df["Volume"] == 0).mean()))
-        # 폐지 60거래일 전 시점에 유동성 조건 통과 여부
+        # 폐지 70행 전(거래정지일 행 포함, iloc[-70]) 시점에 유동성 조건 통과 여부
         if len(ok) > 70:
             last_turn.append(bool(ok.iloc[-70]))
     out["engine_filter"] = {"non_spac": int(len(u)), "fetched": sum(1 for f in frames.values() if len(f)),

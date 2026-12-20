@@ -1,7 +1,7 @@
 name: research-r1-delisted
 
 # R1 사전 조사: 상장폐지 종목 일봉 출처 접속 시험. 연구 브랜치에서만 돈다. 운영(daily) 예약·기록·알림과 무관하다.
-# 공개 데이터만 읽는다(Secrets 사용 안 함). 결과(research/r1_delisted/results.*)는 같은 연구 브랜치에 커밋한다. main에는 병합하지 않는다.
+# 공개 데이터만 읽는다(Secrets 안 씀. 다만 자동 발급 github.token(contents: write)으로 이 브랜치에 결과를 커밋한다). 결과(research/r1_delisted/results.*)는 같은 연구 브랜치에 커밋한다. main에는 병합하지 않는다.
 on:
   workflow_dispatch:
   push:
@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   probe:
+    # 연구 브랜치 밖(main 등)에서는 돌지 않게 막는다. 이 workflow는 main에 병합하지 않는다.
+    if: github.ref == 'refs/heads/research/r1-delisted-probe'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
