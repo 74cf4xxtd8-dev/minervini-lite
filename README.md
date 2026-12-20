@@ -1,10 +1,12 @@
-# minervini-lite
+# trend-following (추세추종)
+
+> 2026-12 저장소 이름을 `minervini-lite`에서 `trend-following`으로 바꿨다(D-T6, 이슈 #13). 코드 폴더 `minervini/`는 그대로다.
 
 국내주식 돌파매매 전략의 **모의 운영** 저장소입니다. 실자금은 쓰지 않습니다(PAPER, 0원).
 
 - 평일 장 마감 후 GitHub Actions가 하루 한 번 일봉을 모아 신호를 계산하고, 모의 체결과 현황 페이지를 갱신합니다.
 - 모의 단계에서는 증권사 API를 호출하지 않습니다. 체결은 일봉으로 재현합니다.
-- 현황 페이지: https://74cf4xxtd8-dev.github.io/minervini-lite/ (모의 시작 2026-12-01)
+- 현황 페이지: https://74cf4xxtd8-dev.github.io/trend-following/ (모의 시작 2026-12-01)
 - 운영 규칙: [CLAUDE.md](CLAUDE.md) · 계획: [docs/plan.md](docs/plan.md) · 결정 기록: [docs/decisions/](docs/decisions/)
 - 사업관리: [Concept.md](Concept.md) · [설계서](docs/design/design.md) · [ToDo.md](ToDo.md) · [pm/](pm/) (상태 `pm/status.yaml`, 결정 `pm/decisions.md`)
 

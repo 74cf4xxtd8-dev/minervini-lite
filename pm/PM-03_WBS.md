@@ -1,4 +1,4 @@
-# PM-03 WBS — 추세추종(minervini-lite)
+# PM-03 WBS — 추세추종(trend-following)
 
 - 문서 ID: PM-03 · v1.0 (2026-12-03) · 상위: PM-01 · 관련: PM-04(일정), `ToDo.md`(이번 주 실행), `docs/plan.md` 5장(작업 순서)
 - 담당: O 소유자 · A 담당 에이전트 · PM 총괄PM · B 봇 · CT Claude 예약 작업

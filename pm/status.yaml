@@ -1,14 +1,14 @@
-# 추세추종(minervini-lite) project status for the portfolio PM (schema pm-status/v1, see pm/PM-14 section 6).
+# 추세추종(trend-following) project status for the portfolio PM (schema pm-status/v1, see pm/PM-14 section 6).
 # Public repository: no amounts, account numbers or personal data here. Paper trading only.
 schema: pm-status/v1
-project: minervini-lite
+project: trend-following   # 2026-12 이름 변경(D-T6), 옛 이름 minervini-lite
 name: 추세추종(Minervini)
 priority: 3
-updated: 2026-12-15
-updated_by: 총괄PM (C4 완료·결정 기록 정리·비용 0.45% 반영. 평소 갱신은 담당 에이전트)
+updated: 2026-12-20
+updated_by: 총괄PM (배치 시각 변경 T-18 반영, 끝난 할 일 정리. 평소 갱신은 담당 에이전트)
 phase: "C4 완료 → 모의 운영 (2026-12-01 시작, PAPER, 규칙 v1.1). 기존 PC 봇은 12-15 중지·보관"
 health: green
-health_reason: "2주 병행(12-01~12-11) 9거래일 모두 처리, 누락 없음(pm/reports/2026-12_C4_병행점검.md). GitHub 예약 실행은 여전히 8시간 이상 늦어 18:20 깨우기 작업이 처리 중(T-13)"
+health_reason: "2주 병행(12-01~12-11) 9거래일 모두 처리, 누락 없음(pm/reports/2026-12_C4_병행점검.md). GitHub 예약 실행은 여전히 8시간 이상 늦어 깨우기 작업이 처리 중(T-13). 12-20부터 배치 20:41·깨우기 20:50(T-18)"
 owner_time:
   period: A
   blocks: "자동 운영, 주 10분 점검 (Period B부터 격주 일 오후 0.5 S)"
@@ -20,11 +20,12 @@ next_milestones:
   - {id: C5, title: "모의 3개월 보고", due: 2027-03-05, status: planned}
 this_week:
   - {task: "Telegram 저녁 요약 수신 확인", who: owner, when: "평일 저녁"}
-  - {task: "기존 봇 텔레그램 메시지가 더 오지 않는지 확인(중지 다음 날 아침)", who: owner, when: "12-16 아침"}
-  - {task: "저장소 이름 변경 링크 PR 준비(이슈 #13, 보고서 3.2)", who: agent, when: "12-20 전"}
-  - {task: "12-16 배치에서 새 비용(0.45%)으로 모의 기록 재계산됐는지 확인(ledger 커밋)", who: pm, when: "12-16 밤"}
+  - {task: "저장소 이름 변경 링크 PR 준비(이슈 #13, 보고서 3.2)", who: agent, when: "12-27 전(12-20 기한 넘김)"}
+  - {task: "새 시각 첫 배치 확인(20:41 예약·20:50 깨우기, ledger 커밋 시각)", who: pm, when: "12-21 밤"}
+  - {task: "daily.py LAST_SCHEDULE을 새 마지막 회차('11 14 * * 1-5')로 맞춤 — 안 맞추면 데이터 불완전 경고가 안 감", who: agent, when: "다음 배치 전"}
 decisions_pending: []
 decisions_recent:
+  - {id: T-18, title: "일일 배치 20:41·깨우기 20:50으로 이동 (애프터마켓 20:00 마감 뒤, PR #23)", date: 2026-12-20}
   - {id: T-17, title: "왕복 비용 0.25% → 0.45%, 규칙 v1.1 (옛 D-T7, PR #21)", date: 2026-12-15}
   - {id: T-16, title: "테마 데이터 출처 조사 착수·결과 반영 (옛 D-T7, PR #17)", date: 2026-12-15}
   - {id: T-15, title: "C4 기존 PC 봇 중지·보관 완료 (옛 D-T2, 이슈 #14)", date: 2026-12-15}
@@ -37,5 +38,5 @@ links:
   todo: ToDo.md
   wbs: pm/PM-03_WBS.md
   milestones: pm/PM-04_공정마일스톤.md
-  dashboard: https://74cf4xxtd8-dev.github.io/minervini-lite/
+  dashboard: https://74cf4xxtd8-dev.github.io/trend-following/
   open_prs: ["#20 H-01 비용 시험 결과(draft, 병합 안 함)"]
