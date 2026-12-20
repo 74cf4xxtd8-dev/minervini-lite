@@ -6,7 +6,7 @@ name: research-r1-survivorship
 on:
   push:
     branches: ["research/r1-survivorship"]
-    paths: ["research/r1_survivorship/r1.py", ".github/workflows/research-r1-survivorship.yml"]
+    paths: ["research/r1_survivorship/r1.py", "research/r1_survivorship/r1_diag.py", ".github/workflows/research-r1-survivorship.yml"]
 
 permissions: {}
 
@@ -37,8 +37,9 @@ jobs:
         with:
           path: r1cache
           key: r1-survivorship-prices-v1
-      - name: Backtest
-        run: python research/r1_survivorship/r1.py --cache r1cache --out research/r1_survivorship
+      # 1차 실행(본 결과 results.*)은 r1.py. 2차부터는 사후 진단만 돌린다(본 결과는 다시 만들지 않음).
+      - name: Diagnostics (post-hoc)
+        run: python research/r1_survivorship/r1_diag.py --cache r1cache --out research/r1_survivorship
       - name: Save price cache
         if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('r1cache/prices.csv.gz') != ''
         uses: actions/cache/save@v4
@@ -62,7 +63,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/r1_survivorship/results.json research/r1_survivorship/results.md research/r1_survivorship/delisted_trades.csv || exit 0
+          git add research/r1_survivorship/results.json research/r1_survivorship/results.md research/r1_survivorship/delisted_trades.csv research/r1_survivorship/diag.json || exit 0
           git diff --cached --quiet && exit 0
-          git commit -m "research: R1 생존편향 재시험 결과"
+          git commit -m "research: R1 생존편향 재시험 결과(사후 진단)"
           git push origin HEAD:${GITHUB_REF_NAME}
