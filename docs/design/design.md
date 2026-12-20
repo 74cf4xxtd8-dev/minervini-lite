@@ -1,4 +1,4 @@
-# 설계서 — minervini-lite 모의 운영 엔진
+# 설계서 — trend-following(옛 minervini-lite) 모의 운영 엔진
 
 - 문서 ID: DS-01 · v1.0 (2026-12-03) · 작성: 총괄PM(소유자 지시 2026-12-03, 코드·결정 문서 정리) · 상위: `Concept.md` · 관련: `docs/decisions/2026-11-30-c3-engine.md`, PM-06, PM-07
 - 기준 코드: main `68babd4`(PR #6 병합) 이후. 이 문서는 새 설계가 아니라 **현재 코드를 설명**한다.

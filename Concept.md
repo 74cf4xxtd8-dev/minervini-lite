@@ -1,4 +1,4 @@
-# 추세추종(minervini-lite) Concept — 국내주식 돌파매매 전략의 연구·모의운영
+# 추세추종(trend-following) Concept — 국내주식 돌파매매 전략의 연구·모의운영
 
 **자본 상태: PAPER · 실자금 0원 · TRADE_MODE=PAPER (REAL 전환은 소유자만 결정)**
 
@@ -48,7 +48,7 @@
 ### 0.4 재구축 결정 (2026-11-29 승인)
 - VCP 체크리스트 봇을 "돌파 + 시장 게이트 + 성과 기반 증액" 봇으로 바꾼다.
 - 장중 엔진을 없애고 GitHub Actions 일봉 배치와 웹 현황 페이지로 단순화한다. 노트북 상시 가동이 필요 없다.
-- 새 공개 저장소 `minervini-lite`에 새 엔진만 둔다. 기존 저장소는 GitHub에 올리지 않는다(로그에 계좌 정보가 있을 수 있음).
+- 새 공개 저장소 `minervini-lite`(2026-12 `trend-following`으로 이름 변경, D-T6)에 새 엔진만 둔다. 기존 저장소는 GitHub에 올리지 않는다(로그에 계좌 정보가 있을 수 있음).
 
 ---
 
@@ -191,5 +191,5 @@ flowchart LR
 - `docs/plan.md` — 재구축 계획 v0.2와 근거 문서 링크(현황 분석·원칙 정리 artifact)
 - `docs/decisions/` — 진입 시점, C1 결과, C3 엔진, 예약 실행 문제
 - `docs/strategy/group_action.md` — 주도섹터 그룹액션 설계·시험
-- 현황 페이지: https://74cf4xxtd8-dev.github.io/minervini-lite/
+- 현황 페이지: https://74cf4xxtd8-dev.github.io/trend-following/
 - 이 저장소의 내용은 투자 권유가 아니다.
