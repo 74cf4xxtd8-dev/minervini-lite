@@ -421,69 +421,71 @@ def github_alt(out: dict) -> None:
 
 
 def main() -> int:
-    """4차: 큰 등락 사례 앞뒤 일봉 확인, KIND 대조 재시도, KRX finder 목록 수."""
+    """5차: KIND에만 있는 항목 전체 분류, 상장폐지 종목 중 엔진 유동성 조건 통과 수, 거래정지 행 규모."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="research/r1_delisted")
     a = ap.parse_args()
     out: dict = {"run_at_kst": str(dt.datetime.utcnow() + dt.timedelta(hours=9)), "today": str(TODAY.date())}
     t0 = time.time()
+    from concurrent.futures import ThreadPoolExecutor
     import FinanceDataReader as fdr
-    cases = {"139050": "2023-06-28", "050540": "2022-01-24", "182690": "2022-08-19", "176440": "2019-11-21",
-             "065160": "2018-09-28"}
-    win = {}
-    for c, d in cases.items():
-        df = sisejson_range(c, "20150101")
-        k = df.index.get_indexer([pd.Timestamp(d)])[0]
-        w = df.iloc[max(0, k - 6):k + 4]
-        win[c] = [[str(x.date()), int(r.Close), int(r.Volume)] for x, r in w.iterrows()]
-    out["case_windows"] = win
-    for c, rows in win.items():
-        notice(f"case {c}", " ".join(f"{d[5:]}:{cl}/{v}" for d, cl, v in rows))
-
     dl = fdr.StockListing("KRX-DELISTING")
     dl["DelistingDate"] = pd.to_datetime(dl["DelistingDate"], errors="coerce")
     allf = dl[dl["DelistingDate"] >= TEST_FROM]
-    for attempt in range(3):
-        try:
-            sess = requests.Session()
-            sess.get("https://kind.krx.co.kr/investwarn/delcompany.do?method=searchDelCompanyMain", headers=UA, timeout=20)
-            kd = {"method": "searchDelCompanySub", "currentPageSize": "3000", "pageIndex": "1", "orderMode": "2",
-                  "orderStat": "D", "searchMode": "", "searchCodeType": "", "searchCorpName": "", "marketType": "",
-                  "fromDate": "2016-01-01", "toDate": TODAY.strftime("%Y-%m-%d")}
-            r = sess.post("https://kind.krx.co.kr/investwarn/delcompany.do", data=kd, timeout=30,
-                          headers=dict(UA, Referer="https://kind.krx.co.kr/investwarn/delcompany.do?method=searchDelCompanyMain"))
-            k = pd.read_html(io.StringIO(r.text))[0]
-            k.columns = ["No", "Name", "Date", "Reason", "Note"][:len(k.columns)]
-            k["Date"] = pd.to_datetime(k["Date"], errors="coerce")
-            names = set(allf["Name"].astype(str))
-            pairs = set(zip(allf["DelistingDate"].dt.date, allf["Reason"].astype(str).str[:12]))
-            k["by_name"] = k["Name"].astype(str).isin(names)
-            k["by_date_reason"] = [(d.date(), str(rs)[:12]) in pairs for d, rs in zip(k["Date"], k["Reason"])]
-            k["konex_move"] = k["Reason"].astype(str).str.contains("이전상장")
-            miss = k[~k["by_name"] & ~k["by_date_reason"]]
-            out["kind_vs_fdr"] = {"kind_n": int(len(k)), "by_name": int(k["by_name"].sum()),
-                                  "by_date_reason_only": int((~k["by_name"] & k["by_date_reason"]).sum()),
-                                  "konex_move": int(k["konex_move"].sum()), "missing_n": int(len(miss)),
-                                  "missing": miss[["Name", "Date", "Reason"]].astype(str).values.tolist()[:30]}
-            break
-        except Exception as e:
-            out["kind_error"] = f"{type(e).__name__}: {str(e)[:200]} status={getattr(locals().get('r'), 'status_code', None)}"
-            time.sleep(10)
-    notice("kind vs fdr", json.dumps(out.get("kind_vs_fdr", out.get("kind_error")), ensure_ascii=False, default=str)[:980])
-
-    r, sec, err = http("POST", "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd", timeout=40, headers=KRX_HDR,
-                       data={"mktsel": "ALL", "searchText": "", "bld": "dbms/comm/finder/finder_listdelisu"})
     try:
-        b = r.json()["block1"]
-        out["krx_finder_listdelisu"] = {"n": len(b), "keys": list(b[0].keys()), "sample": b[:2]}
-    except Exception:
-        out["krx_finder_listdelisu"] = short(r, err)
-    notice("krx finder", json.dumps(out["krx_finder_listdelisu"], ensure_ascii=False, default=str)[:600])
+        sess = requests.Session()
+        sess.get("https://kind.krx.co.kr/investwarn/delcompany.do?method=searchDelCompanyMain", headers=UA, timeout=20)
+        kd = {"method": "searchDelCompanySub", "currentPageSize": "3000", "pageIndex": "1", "orderMode": "2",
+              "orderStat": "D", "searchMode": "", "searchCodeType": "", "searchCorpName": "", "marketType": "",
+              "fromDate": "2016-01-01", "toDate": TODAY.strftime("%Y-%m-%d")}
+        r = sess.post("https://kind.krx.co.kr/investwarn/delcompany.do", data=kd, timeout=30,
+                      headers=dict(UA, Referer="https://kind.krx.co.kr/investwarn/delcompany.do?method=searchDelCompanyMain"))
+        k = pd.read_html(io.StringIO(r.text))[0]
+        k.columns = ["No", "Name", "Date", "Reason", "Note"][:len(k.columns)]
+        k["Date"] = pd.to_datetime(k["Date"], errors="coerce")
+        names = set(allf["Name"].astype(str))
+        pairs = set(zip(allf["DelistingDate"].dt.date, allf["Reason"].astype(str).str[:12]))
+        miss = k[~k["Name"].astype(str).isin(names) &
+                 ~pd.Series([(d.date(), str(rs)[:12]) in pairs for d, rs in zip(k["Date"], k["Reason"])], index=k.index)]
+        move = miss["Reason"].astype(str).str.contains("이전상장|유가증권시장 상장")
+        m2 = miss[~move]
+        out["kind_missing_non_transfer"] = {"n_missing": int(len(miss)), "transfer": int(move.sum()),
+                                            "other": m2[["Name", "Date", "Reason"]].astype(str).values.tolist()}
+    except Exception as e:
+        out["kind_error"] = f"{type(e).__name__}: {str(e)[:200]}"
+    notice("kind missing (non-transfer)", json.dumps(out.get("kind_missing_non_transfer", out.get("kind_error")), ensure_ascii=False)[:980])
+
+    u = allf.copy()
+    u["Symbol"] = u["Symbol"].astype(str).str.zfill(6)
+    u = u[u["Symbol"].str.match(r"^\d{5}0$") & u["Market"].astype(str).str.contains("KOSPI|KOSDAQ")]
+    u = u[~u["Name"].astype(str).str.contains("스팩|SPAC|기업인수목적", case=False)]
+    with ThreadPoolExecutor(6) as ex:
+        frames = dict(ex.map(lambda c: (c, sisejson_range(c, "20150101")), u["Symbol"].tolist()))
+    liq, halt, last_turn = 0, [], []
+    for c, df in frames.items():
+        if len(df) < 30:
+            continue
+        df = df[df.index >= TEST_FROM - pd.Timedelta(days=40)]
+        turn20 = (df["Close"] * df["Volume"]).rolling(20, min_periods=15).mean()
+        ok = (turn20 >= 5e8) & (df["Close"] >= 1000)
+        ok = ok[ok.index >= TEST_FROM]
+        if ok.any():
+            liq += 1
+        halt.append(float((df["Volume"] == 0).mean()))
+        # 폐지 60거래일 전 시점에 유동성 조건 통과 여부
+        if len(ok) > 70:
+            last_turn.append(bool(ok.iloc[-70]))
+    out["engine_filter"] = {"non_spac": int(len(u)), "fetched": sum(1 for f in frames.values() if len(f)),
+                            "ever_liquid_2016": liq, "liquid_70d_before_delist": int(sum(last_turn)),
+                            "checked_70d": len(last_turn),
+                            "zero_volume_row_share_median": round(float(np.median(halt)), 3) if halt else None,
+                            "zero_volume_row_share_p90": round(float(np.quantile(halt, 0.9)), 3) if halt else None}
+    notice("engine filter", json.dumps(out["engine_filter"]))
     out["elapsed_sec"] = round(time.time() - t0, 1)
     with open(os.path.join(a.out, "results.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1, default=str)
     with open(os.path.join(a.out, "results.md"), "w", encoding="utf-8") as f:
-        f.write("# R1 원자료 (4차)\n\n```\n" + json.dumps(out, ensure_ascii=False, indent=1, default=str)[:60000] + "\n```\n")
+        f.write("# R1 원자료 (5차)\n\n```\n" + json.dumps(out, ensure_ascii=False, indent=1, default=str)[:60000] + "\n```\n")
     for t_, m in NOTICES:
         m = m.replace("%", "%25").replace("\r", "").replace("\n", " ")
         print(f"::notice title={t_}::{m}")
