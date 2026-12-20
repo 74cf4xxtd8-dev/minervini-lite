@@ -1,0 +1,45 @@
+name: research-r1-delisted
+
+# R1 사전 조사: 상장폐지 종목 일봉 출처 접속 시험. 연구 브랜치에서만 돈다. 운영(daily) 예약·기록·알림과 무관하다.
+# 공개 데이터만 읽는다(Secrets 사용 안 함). 결과(research/r1_delisted/results.*)는 같은 연구 브랜치에 커밋한다. main에는 병합하지 않는다.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["research/r1-delisted-probe"]
+    paths: ["research/r1_delisted/probe.py", ".github/workflows/research-r1-delisted.yml"]
+
+permissions: {}
+
+concurrency:
+  group: research-r1-delisted
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write          # 연구 브랜치에 결과 커밋만
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt lxml html5lib beautifulsoup4 pyarrow
+      - name: Probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/r1_delisted/probe.py --out research/r1_delisted
+      - name: Summary
+        if: always()
+        run: cat research/r1_delisted/results.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Commit results to research branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/r1_delisted/results.json research/r1_delisted/results.md || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "research: R1 상장폐지 출처 접속 시험 결과"
+          git push origin HEAD:${GITHUB_REF_NAME}
