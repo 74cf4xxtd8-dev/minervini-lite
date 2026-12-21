@@ -1,0 +1,84 @@
+name: research-h03-gate-ftd
+
+# H-03 연구: 시장 판단(게이트 vs FTD) 재시험, 생존편향 없이. 연구 브랜치에서만 돈다. 운영(daily) 예약·기록·알림과 무관하다.
+# 공개 데이터만 읽는다(Secrets 안 씀. 자동 발급 github.token(contents: write)으로 이 브랜치에 결과 요약 파일만 커밋한다).
+# 원 가격표는 저장소에 올리지 않고 Actions 캐시에만 둔다. main에는 병합하지 않는다.
+on:
+  push:
+    branches: ["research/h03-gate-ftd"]
+    paths: ["research/h03_gate_ftd/h03.py", "research/h03_gate_ftd/test_h03.py", "research/h03_gate_ftd/run_target.txt",
+            ".github/workflows/research-h03-gate-ftd.yml"]
+
+permissions: {}
+
+concurrency:
+  group: research-h03-gate-ftd
+  cancel-in-progress: true
+
+jobs:
+  run:
+    # 연구 브랜치 밖(main 등)에서는 돌지 않게 막는다.
+    if: github.ref == 'refs/heads/research/h03-gate-ftd'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write          # 연구 브랜치에 결과 커밋만
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Tests
+        run: python -m pytest tests -q
+      - name: Research tests (synthetic data)
+        run: python -m pytest research/h03_gate_ftd research/r1_survivorship -q
+      # main = 단계 ②·③·⑤(results_main.*), sens = 단계 ⑥ 민감도(results_sens.*). workflow를 고치지 않고 run_target.txt 한 줄로 고른다.
+      - name: Pick target
+        id: pick
+        run: |
+          t=$(tr -d '[:space:]' < research/h03_gate_ftd/run_target.txt)
+          case "$t" in main|sens) ;; *) echo "::error::unknown target '$t'"; exit 1 ;; esac
+          echo "target=$t" >> "$GITHUB_OUTPUT"
+      # 단계 ②: 현황 페이지(공개) 읽기 전용. 실패해도 계속(결과에 '읽지 못함'으로 남는다). 커밋하지 않는다.
+      - name: Status page (read-only)
+        if: steps.pick.outputs.target == 'main'
+        run: curl -sfL --max-time 30 https://74cf4xxtd8-dev.github.io/trend-following/ -o /tmp/page.html || echo "page fetch failed"
+      - name: Restore price cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: h03cache
+          key: h03-gate-ftd-prices-v1
+      - name: Run h03.py
+        run: python research/h03_gate_ftd/h03.py --target "${{ steps.pick.outputs.target }}" --cache h03cache --out research/h03_gate_ftd --page /tmp/page.html
+      - name: Save price cache
+        if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('h03cache/prices.csv.gz') != '' && hashFiles('h03cache/idx_KQ11.csv') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: h03cache
+          key: h03-gate-ftd-prices-v1
+      - name: Notices 1
+        if: always()
+        run: sed -n '1,9p' notices.txt || true
+      - name: Notices 2
+        if: always()
+        run: sed -n '10,18p' notices.txt || true
+      - name: Notices 3
+        if: always()
+        run: sed -n '19,27p' notices.txt || true
+      - name: Notices 4
+        if: always()
+        run: sed -n '28,36p' notices.txt || true
+      - name: Commit results to research branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in results_main.json results_main.md results_sens.json results_sens.md; do
+            if [ -f "research/h03_gate_ftd/$f" ]; then git add "research/h03_gate_ftd/$f"; fi
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "research: H-03 게이트 vs FTD 결과(${{ steps.pick.outputs.target }})"
+          git push origin HEAD:${GITHUB_REF_NAME}
