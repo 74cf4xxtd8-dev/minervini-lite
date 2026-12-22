@@ -199,6 +199,10 @@ def ops():
         raise ConnectionError("비교에 쓰지 않음")
     now = dt.datetime.fromisoformat(D["asof"] + "T21:00").replace(tzinfo=daily.KST)
     with tempfile.TemporaryDirectory() as t:
+        for n, txt in D["committed"].items():        # 운영처럼 직전 장부가 있는 상태에서 다시 계산한다
+            (Path(t) / "l" / n).parent.mkdir(parents=True, exist_ok=True)
+            (Path(t) / "l" / n).write_text(txt, encoding="utf-8")
+        (Path(t) / "l" / "last_date.txt").write_text(D["asof"] + "\n")
         o = daily.run(Path(t) / "l", Path(t) / "s", True, now, None, fetch_listing=lambda: D["listing"], fetch_index=no,
                       fetch_many=many, fetch_sectors=no)
         assert o["status"] == "processed" and o["as_of"] == D["asof"], o
