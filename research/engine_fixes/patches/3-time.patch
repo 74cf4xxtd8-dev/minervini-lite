@@ -1,0 +1,73 @@
+diff --git a/minervini/daily.py b/minervini/daily.py
+index e4ef2fc..0323458 100644
+--- a/minervini/daily.py
++++ b/minervini/daily.py
+@@ -27,6 +27,7 @@ from minervini.universe import common_stocks
+ KST = dt.timezone(dt.timedelta(hours=9))
+ PAGE_URL = "https://74cf4xxtd8-dev.github.io/trend-following/"
+ LAST_SCHEDULE = "11 14 * * 1-5"   # 마지막 재시도(23:11 KST). daily.yml 마지막 cron과 같아야 함
++FINAL_BAR_TIME = dt.time(20, 5)   # 이 시각 전에는 오늘 막대가 미완성(애프터마켓 20:00 마감, 일봉은 20:00까지 누적)
+ FTD_START = "2011-12-01"          # FTD 상태는 긴 기간으로 계산(검증 기준과 같은 출발점)
+ 
+ 
+@@ -41,9 +42,9 @@ def build_panel(long: pd.DataFrame) -> Panel:
+ 
+ 
+ def drop_unfinished_today(p: Panel, now: dt.datetime) -> Panel:
+-    """장중에 수동 실행하면 오늘 막대가 미완성이므로 뺀다(15:45 KST 전)."""
++    """애프터마켓 마감 전에 수동 실행하면 오늘 막대가 미완성이므로 뺀다(20:05 KST 전)."""
+     today = now.strftime("%Y-%m-%d")
+-    if p.dates[-1] == today and now.time() < dt.time(15, 45):
++    if p.dates[-1] == today and now.time() < FINAL_BAR_TIME:
+         sl = slice(None, -1)
+         return Panel(p.open.iloc[sl], p.high.iloc[sl], p.low.iloc[sl], p.close.iloc[sl], p.volume.iloc[sl])
+     return p
+@@ -212,7 +213,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
+         if pc in probe.frames and len(probe.frames[pc]):
+             pd_ = [str(x)[:10] for x in probe.frames[pc].index]
+             latest = pd_[-1]
+-            if latest == now.strftime("%Y-%m-%d") and now.time() < dt.time(15, 45):
++            if latest == now.strftime("%Y-%m-%d") and now.time() < FINAL_BAR_TIME:
+                 latest = pd_[-2] if len(pd_) > 1 else latest
+             if latest <= last_done:
+                 return {"status": "already_done", "as_of": latest}
+diff --git a/tests/test_engine.py b/tests/test_engine.py
+index b343c96..d4ac431 100644
+--- a/tests/test_engine.py
++++ b/tests/test_engine.py
+@@ -148,6 +148,35 @@ def test_first_breakout_signal_once():
+     assert 0 <= f.breadth.iloc[-1] <= 1
+ 
+ 
++# ---------- 미완성 막대 ----------
++def test_today_bar_is_dropped_until_aftermarket_close():
++    p = synthetic_panel()
++    day = dt.date.fromisoformat(p.dates[-1])
++    at = lambda h, m: dt.datetime(day.year, day.month, day.day, h, m, tzinfo=daily.KST)
++    for h, m in ((10, 0), (15, 50), (18, 20), (20, 4)):
++        assert daily.drop_unfinished_today(p, at(h, m)).dates[-1] == p.dates[-2]
++    for h, m in ((20, 5), (20, 41), (23, 11)):
++        assert daily.drop_unfinished_today(p, at(h, m)).dates[-1] == p.dates[-1]
++
++
++def test_run_treats_today_as_not_ready_before_aftermarket_close(tmp_path):
++    p = synthetic_panel()
++    (tmp_path / "l").mkdir()
++    (tmp_path / "l" / "last_date.txt").write_text(p.dates[-2] + "\n")
++    listing = pd.DataFrame({"Code": ["005930"], "Name": ["삼성전자"], "Market": "KOSPI"})
++    calls = []
++
++    def fetch(cs, start, end=None, **kw):
++        calls.append(len(cs))
++        r = FetchResult()
++        r.frames["005930"] = pd.DataFrame({"Close": 1.0}, index=pd.to_datetime(p.dates))
++        return r
++    day = dt.date.fromisoformat(p.dates[-1])
++    out = daily.run(tmp_path / "l", tmp_path / "s", False, dt.datetime(day.year, day.month, day.day, 18, 20, tzinfo=daily.KST),
++                    None, fetch_listing=lambda: listing, fetch_index=None, fetch_many=fetch)
++    assert out["status"] == "already_done" and len(calls) == 1
++
++
+ # ---------- 전체 흐름(가짜 데이터) ----------
+ def test_daily_run_end_to_end(tmp_path):
+     n = 400
