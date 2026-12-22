@@ -24,9 +24,9 @@
 | ② 이름 거름 | 2022~2026 | 4,652 | 43.6% | +1.08% | +1.37% | +7.8% | -15.5% | 410 |  |
 | 모두 적용 | 2022~2026 | 4,652 | 43.6% | +1.39% | +1.41% | +6.9% | -15.6% | 419 |  |
 
-- ① 거래정지일: {"changed": 85, "changed_closed": 85, "before_mean": 0.04828592941176472, "after_mean": 0.3730872823529412, "halt_exit_before_n": 85, "halt_exit_before_mean": 0.04828592941176472, "halt_exit_after_mean": 0.3730872823529412, "halt_exit_after_median": 0.115103, "only_base": 0, "only_new": 0, "taken_common": 1068, "taken_only_base": 105, "taken_only_new": 58}
+- ① 거래정지일: {"changed": 85, "changed_closed": 85, "before_mean": 0.048285929411764704, "after_mean": 0.3730872823529412, "halt_exit_before_n": 85, "halt_exit_before_mean": 0.048285929411764704, "halt_exit_after_mean": 0.3730872823529412, "halt_exit_after_median": 0.115103, "only_base": 0, "only_new": 0, "taken_common": 1068, "taken_only_base": 105, "taken_only_new": 58}
 - ② 이름 거름: {"changed": 0, "changed_closed": 0, "before_mean": null, "after_mean": null, "halt_exit_before_n": 0, "halt_exit_before_mean": null, "halt_exit_after_mean": null, "halt_exit_after_median": null, "only_base": 0, "only_new": 18, "taken_common": 1098, "taken_only_base": 75, "taken_only_new": 105}
-- 모두 적용: {"changed": 85, "changed_closed": 85, "before_mean": 0.04828592941176472, "after_mean": 0.3730872823529412, "halt_exit_before_n": 85, "halt_exit_before_mean": 0.04828592941176472, "halt_exit_after_mean": 0.3730872823529412, "halt_exit_after_median": 0.115103, "only_base": 0, "only_new": 18, "taken_common": 1066, "taken_only_base": 107, "taken_only_new": 78}
+- 모두 적용: {"changed": 85, "changed_closed": 85, "before_mean": 0.048285929411764704, "after_mean": 0.3730872823529412, "halt_exit_before_n": 85, "halt_exit_before_mean": 0.048285929411764704, "halt_exit_after_mean": 0.3730872823529412, "halt_exit_after_median": 0.115103, "only_base": 0, "only_new": 18, "taken_common": 1066, "taken_only_base": 107, "taken_only_new": 78}
 
 ### C 계좌
 
@@ -45,9 +45,9 @@
 | ② 이름 거름 | 2022~2026 | 3,430 | 43.9% | +0.80% | +1.78% | +12.5% | -10.9% | 342 |  |
 | 모두 적용 | 2022~2026 | 3,426 | 43.9% | +1.05% | +1.78% | +12.1% | -10.9% | 345 |  |
 
-- ① 거래정지일: {"changed": 35, "changed_closed": 34, "before_mean": 0.007534470588235291, "after_mean": 0.3906043823529412, "halt_exit_before_n": 34, "halt_exit_before_mean": 0.007534470588235291, "halt_exit_after_mean": 0.3906043823529412, "halt_exit_after_median": 0.115596, "only_base": 6, "only_new": 0, "taken_common": 970, "taken_only_base": 52, "taken_only_new": 64}
+- ① 거래정지일: {"changed": 35, "changed_closed": 34, "before_mean": 0.007534470588235293, "after_mean": 0.39060438235294115, "halt_exit_before_n": 34, "halt_exit_before_mean": 0.007534470588235293, "halt_exit_after_mean": 0.39060438235294115, "halt_exit_after_median": 0.115596, "only_base": 6, "only_new": 0, "taken_common": 970, "taken_only_base": 52, "taken_only_new": 64}
 - ② 이름 거름: {"changed": 0, "changed_closed": 0, "before_mean": null, "after_mean": null, "halt_exit_before_n": 0, "halt_exit_before_mean": null, "halt_exit_after_mean": null, "halt_exit_after_median": null, "only_base": 11, "only_new": 22, "taken_common": 986, "taken_only_base": 36, "taken_only_new": 66}
-- 모두 적용: {"changed": 35, "changed_closed": 34, "before_mean": 0.007534470588235291, "after_mean": 0.3906043823529412, "halt_exit_before_n": 34, "halt_exit_before_mean": 0.007534470588235291, "halt_exit_after_mean": 0.3906043823529412, "halt_exit_after_median": 0.115596, "only_base": 17, "only_new": 22, "taken_common": 944, "taken_only_base": 78, "taken_only_new": 89}
+- 모두 적용: {"changed": 35, "changed_closed": 34, "before_mean": 0.007534470588235293, "after_mean": 0.39060438235294115, "halt_exit_before_n": 34, "halt_exit_before_mean": 0.007534470588235293, "halt_exit_after_mean": 0.39060438235294115, "halt_exit_after_median": 0.115596, "only_base": 17, "only_new": 22, "taken_common": 944, "taken_only_base": 78, "taken_only_new": 89}
 
 ## 백테스트 — 상장폐지 포함 (2016-01-04~2026-12-21, 비용 0.45%)
 
@@ -73,9 +73,9 @@
 | ② 이름 거름 | 2022~2026 | 4,750 | 43.6% | +1.06% | +1.46% | +16.6% | -15.2% | 438 |  |
 | 모두 적용 | 2022~2026 | 4,750 | 43.7% | +1.41% | +1.62% | +16.6% | -15.2% | 438 |  |
 
-- ① 거래정지일: {"changed": 112, "changed_closed": 112, "before_mean": 0.04242911607142857, "after_mean": 0.3329425535714285, "halt_exit_before_n": 112, "halt_exit_before_mean": 0.04242911607142857, "halt_exit_after_mean": 0.3329425535714285, "halt_exit_after_median": 0.1145845, "only_base": 0, "only_new": 0, "taken_common": 1085, "taken_only_base": 205, "taken_only_new": 100}
+- ① 거래정지일: {"changed": 112, "changed_closed": 112, "before_mean": 0.04242911607142857, "after_mean": 0.33294255357142866, "halt_exit_before_n": 112, "halt_exit_before_mean": 0.04242911607142857, "halt_exit_after_mean": 0.33294255357142866, "halt_exit_after_median": 0.1145845, "only_base": 0, "only_new": 0, "taken_common": 1085, "taken_only_base": 205, "taken_only_new": 100}
 - ② 이름 거름: {"changed": 0, "changed_closed": 0, "before_mean": null, "after_mean": null, "halt_exit_before_n": 0, "halt_exit_before_mean": null, "halt_exit_after_mean": null, "halt_exit_after_median": null, "only_base": 0, "only_new": 31, "taken_common": 1144, "taken_only_base": 146, "taken_only_new": 106}
-- 모두 적용: {"changed": 112, "changed_closed": 112, "before_mean": 0.04242911607142857, "after_mean": 0.3329425535714285, "halt_exit_before_n": 112, "halt_exit_before_mean": 0.04242911607142857, "halt_exit_after_mean": 0.3329425535714285, "halt_exit_after_median": 0.1145845, "only_base": 0, "only_new": 31, "taken_common": 1100, "taken_only_base": 190, "taken_only_new": 104}
+- 모두 적용: {"changed": 112, "changed_closed": 112, "before_mean": 0.04242911607142857, "after_mean": 0.33294255357142866, "halt_exit_before_n": 112, "halt_exit_before_mean": 0.04242911607142857, "halt_exit_after_mean": 0.33294255357142866, "halt_exit_after_median": 0.1145845, "only_base": 0, "only_new": 31, "taken_common": 1100, "taken_only_base": 190, "taken_only_new": 104}
 
 ### C 계좌
 
