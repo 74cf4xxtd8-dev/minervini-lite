@@ -39,17 +39,18 @@ from minervini.universe import CODE_RE, MARKETS, common_stocks  # noqa: E402
 CACHE, OUT = Path(args.cache), Path(args.out)
 CACHE.mkdir(exist_ok=True, parents=True)
 OUT.mkdir(exist_ok=True, parents=True)
-END = "2026-12-21"                       # 마지막으로 운영 기록이 있는 날(비교 기준일)
+END = "2026-12-21"                       # 백테스트 끝 날짜(고정). 모의 장부 비교는 --ledger의 last_date.txt 날짜를 쓴다
+LEDGER_FILES = ["A/trades.csv", "A/nav.csv", "C/trades.csv", "C/nav.csv", "c_orders_next.csv"]
 PERIODS = {"2016~2026": ("2016-01-01", END), "2016~2021": ("2016-01-01", "2021-12-31"), "2022~2026": ("2022-01-01", END)}
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
 
 
 def wide_codes(df):
-    """이름 거름 전 후보: 시장·코드 규칙만 적용하고 스팩만 뺀다. 이름 거름은 엔진별 common_stocks가 한다."""
+    """이름 거름 전 후보: 시장·코드 규칙만 적용하고 스팩 꼴만 뺀다. 이름 거름은 엔진별 common_stocks가 한다."""
     d = df[["Code", "Name", "Market"]].copy()
     d["Code"] = d["Code"].astype(str).str.zfill(6)
     d["Name"] = d["Name"].astype(str)
-    return d[d["Market"].isin(MARKETS) & d["Code"].str.match(CODE_RE) & ~d["Name"].str.contains("스팩")].drop_duplicates("Code")
+    return d[d["Market"].isin(MARKETS) & d["Code"].str.match(CODE_RE) & ~d["Name"].str.contains(r"스팩(?:\s?\d+호)?$")].drop_duplicates("Code")
 
 
 def sisejson(code):
@@ -109,12 +110,16 @@ def fetch_bt():
 
 def fetch_ops():
     lst = collect.listing()
-    r = collect.fetch_many(sorted(wide_codes(lst)["Code"]), K.DATA_START, END)
+    led = Path(args.ledger)
+    asof = (led / "last_date.txt").read_text().strip()
+    committed = {n: (led / n).read_text() for n in LEDGER_FILES}
+    r = collect.fetch_many(sorted(wide_codes(lst)["Code"]), K.DATA_START, asof)
     if len(r.failed) > 0.01 * len(r.frames):
         raise SystemExit(f"수집 실패 {len(r.failed)}")
-    frames = {c: f[[str(x)[:10] <= END for x in f.index]] for c, f in r.frames.items()}
-    pd.to_pickle({"listing": lst[["Code", "Name", "Market"]], "frames": frames, "failed": r.failed}, CACHE / "ops.pkl")
-    print("fetch-ops", len(frames), "failed", r.failed)
+    frames = {c: f[[str(x)[:10] <= asof for x in f.index]] for c, f in r.frames.items()}
+    pd.to_pickle({"listing": lst[["Code", "Name", "Market"]], "frames": frames, "failed": r.failed,
+                  "asof": asof, "committed": committed}, CACHE / "ops.pkl")
+    print("fetch-ops", asof, len(frames), "failed", r.failed)
 
 
 def bt():
@@ -192,16 +197,16 @@ def ops():
 
     def no(*a, **k):
         raise ConnectionError("비교에 쓰지 않음")
-    now = dt.datetime.fromisoformat(END + "T21:00").replace(tzinfo=daily.KST)
+    now = dt.datetime.fromisoformat(D["asof"] + "T21:00").replace(tzinfo=daily.KST)
     with tempfile.TemporaryDirectory() as t:
         o = daily.run(Path(t) / "l", Path(t) / "s", True, now, None, fetch_listing=lambda: D["listing"], fetch_index=no,
                       fetch_many=many, fetch_sectors=no)
-        assert o["status"] == "processed" and o["as_of"] == END, o
+        assert o["status"] == "processed" and o["as_of"] == D["asof"], o
         L = Path(t) / "l"
-        res = {"variant": args.variant, "universe": o["ctx"]["universe"], "gate_history": o["ctx"]["gate_history"],
+        res = {"variant": args.variant, "asof": D["asof"], "warnings": o["ctx"]["warnings"], "universe": o["ctx"]["universe"], "gate_history": o["ctx"]["gate_history"],
                "a_signals": [[s["code"], s["name"], s["skip"]] for s in o["ctx"]["a_signals"]],
-               "files": {n: (L / n).read_text() for n in ["A/trades.csv", "A/nav.csv", "C/trades.csv", "C/nav.csv", "c_orders_next.csv"]}}
-    committed = {n: (Path(args.ledger) / n).read_text() for n in res["files"]}
+               "files": {n: (L / n).read_text() for n in LEDGER_FILES}}
+    committed = D["committed"]
     res["same_as_committed"] = {n: res["files"][n] == committed[n] for n in committed}
     if args.variant == "base":
         res["committed"] = committed
@@ -209,7 +214,7 @@ def ops():
     print(args.variant, res["universe"], res["same_as_committed"])
 
 
-NAMES = {"base": "지금 엔진", "halt": "① 거래정지일", "name": "② 이름 거름", "all": "①+②+③ 모두"}
+NAMES = {"base": "지금 엔진", "halt": "① 거래정지일", "name": "② 이름 거름", "all": "모두 적용"}
 
 
 def report():
@@ -262,11 +267,11 @@ def report():
                 S["diff"][f"{u}|{v}|{acc}"] = q
                 L.append(f"- {NAMES[v]}: {json.dumps(q, ensure_ascii=False)}")
             L.append("")
-    L += ["## 모의 장부 재현 (기준일 " + END + ", 임시 폴더)", ""]
+    L += ["## 모의 장부 재현 (기준일 " + (O["base"]["asof"] if "base" in O else "-") + ", 임시 폴더)", ""]
     for v, o in O.items():
         gd = [x["date"] for x, y in zip(o["gate_history"], O["base"]["gate_history"]) if x["open"] != y["open"]]
         same = {n: o["files"][n] == O["base"]["files"][n] for n in o["files"]}
-        S["ops"][v] = {"universe": o["universe"], "same_as_committed": o["same_as_committed"], "same_as_base": same, "gate_diff_days": gd,
+        S["ops"][v] = {"universe": o["universe"], "same_as_committed": o["same_as_committed"], "same_as_base": same, "gate_diff_days": gd, "warnings": o["warnings"],
                        "gate_latest": o["gate_history"][0]}
         L.append(f"- {NAMES[v]}: {json.dumps(S['ops'][v], ensure_ascii=False)}")
         for n, okay in {**same}.items():

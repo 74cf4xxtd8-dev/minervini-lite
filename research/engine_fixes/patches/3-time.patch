@@ -1,3 +1,16 @@
+diff --git a/docs/design/design.md b/docs/design/design.md
+index 50c04af..b9acdd7 100644
+--- a/docs/design/design.md
++++ b/docs/design/design.md
+@@ -61,7 +61,7 @@ flowchart TB
+ | 1 | 상장목록 → 보통주 | 그날 캐시가 없으면 최근 캐시로 대체하고 사유를 남김 |
+ | 2 | 새 거래일 확인: 대표 종목(005930) 하나만 받아 `ledger/last_date.txt`와 비교 | 이미 처리한 날이면 `already_done`으로 끝(전 종목 수집 생략) |
+ | 3 | 전 종목 일봉 수집(고정 시작일 2024-10-01부터) | 실패 > 2%면 `data_incomplete` |
+-| 4 | 넓은 표로 변환, 장중 수동 실행이면(15:45 KST 전) 미완성 오늘 막대 제거 | |
++| 4 | 넓은 표로 변환, 장중 수동 실행이면(20:05 KST 전, 애프터마켓 마감 뒤) 미완성 오늘 막대 제거 | |
+ | 5 | 최신일 커버리지 확인 | 전 거래일 대비 95% 미만이면 `data_incomplete` |
+ | 6 | 지표·게이트·A 신호·C 셋업·후보 거래 | |
+ | 7 | 모의 계좌 재생(2026-12-01 이후 진입만) | |
 diff --git a/minervini/daily.py b/minervini/daily.py
 index e4ef2fc..0323458 100644
 --- a/minervini/daily.py
@@ -32,10 +45,10 @@ index e4ef2fc..0323458 100644
              if latest <= last_done:
                  return {"status": "already_done", "as_of": latest}
 diff --git a/tests/test_engine.py b/tests/test_engine.py
-index b343c96..d4ac431 100644
+index b343c96..5af7c5a 100644
 --- a/tests/test_engine.py
 +++ b/tests/test_engine.py
-@@ -148,6 +148,35 @@ def test_first_breakout_signal_once():
+@@ -148,6 +148,46 @@ def test_first_breakout_signal_once():
      assert 0 <= f.breadth.iloc[-1] <= 1
  
  
@@ -48,6 +61,8 @@ index b343c96..d4ac431 100644
 +        assert daily.drop_unfinished_today(p, at(h, m)).dates[-1] == p.dates[-2]
 +    for h, m in ((20, 5), (20, 41), (23, 11)):
 +        assert daily.drop_unfinished_today(p, at(h, m)).dates[-1] == p.dates[-1]
++    after_midnight = at(0, 30) + dt.timedelta(days=1)
++    assert daily.drop_unfinished_today(p, after_midnight).dates[-1] == p.dates[-1]
 +
 +
 +def test_run_treats_today_as_not_ready_before_aftermarket_close(tmp_path):
@@ -57,15 +72,24 @@ index b343c96..d4ac431 100644
 +    listing = pd.DataFrame({"Code": ["005930"], "Name": ["삼성전자"], "Market": "KOSPI"})
 +    calls = []
 +
++    class FullFetch(Exception):
++        pass
++
 +    def fetch(cs, start, end=None, **kw):
++        if start == K.DATA_START:
++            raise FullFetch
 +        calls.append(len(cs))
 +        r = FetchResult()
 +        r.frames["005930"] = pd.DataFrame({"Close": 1.0}, index=pd.to_datetime(p.dates))
 +        return r
 +    day = dt.date.fromisoformat(p.dates[-1])
++    kw = dict(fetch_listing=lambda: listing, fetch_index=None, fetch_many=fetch)
 +    out = daily.run(tmp_path / "l", tmp_path / "s", False, dt.datetime(day.year, day.month, day.day, 18, 20, tzinfo=daily.KST),
-+                    None, fetch_listing=lambda: listing, fetch_index=None, fetch_many=fetch)
++                    None, **kw)
 +    assert out["status"] == "already_done" and len(calls) == 1
++    with pytest.raises(FullFetch):                      # 같은 날 정규 배치(20:41)는 전 종목을 새로 받아 처리한다
++        daily.run(tmp_path / "l", tmp_path / "s", False, dt.datetime(day.year, day.month, day.day, 20, 41, tzinfo=daily.KST),
++                  None, **kw)
 +
 +
  # ---------- 전체 흐름(가짜 데이터) ----------
