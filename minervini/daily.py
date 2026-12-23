@@ -27,6 +27,7 @@ from minervini.universe import common_stocks
 KST = dt.timezone(dt.timedelta(hours=9))
 PAGE_URL = "https://74cf4xxtd8-dev.github.io/trend-following/"
 LAST_SCHEDULE = "11 14 * * 1-5"   # 마지막 재시도(23:11 KST). daily.yml 마지막 cron과 같아야 함
+FINAL_BAR_TIME = dt.time(20, 5)   # 이 시각 전에는 오늘 막대가 미완성(애프터마켓 20:00 마감, 일봉은 20:00까지 누적)
 FTD_START = "2011-12-01"          # FTD 상태는 긴 기간으로 계산(검증 기준과 같은 출발점)
 
 
@@ -41,9 +42,9 @@ def build_panel(long: pd.DataFrame) -> Panel:
 
 
 def drop_unfinished_today(p: Panel, now: dt.datetime) -> Panel:
-    """장중에 수동 실행하면 오늘 막대가 미완성이므로 뺀다(15:45 KST 전)."""
+    """애프터마켓 마감 전에 수동 실행하면 오늘 막대가 미완성이므로 뺀다(20:05 KST 전)."""
     today = now.strftime("%Y-%m-%d")
-    if p.dates[-1] == today and now.time() < dt.time(15, 45):
+    if p.dates[-1] == today and now.time() < FINAL_BAR_TIME:
         sl = slice(None, -1)
         return Panel(p.open.iloc[sl], p.high.iloc[sl], p.low.iloc[sl], p.close.iloc[sl], p.volume.iloc[sl])
     return p
@@ -81,7 +82,7 @@ def account_view(acc, res, nav_rows, p, f, names, dates, n, start_idx):
             holdings.append({"name": name, "code": t.code, "entry_date": dates[t.entry_idx], "entry_px": t.entry_px,
                              "last_px": px, "mark": t.mark(px, n - 1), "half": t.half_idx is not None,
                              "stop": t.stop, "days": _days_between(t.entry_idx, n - 1), "amount": pos.amount,
-                             "stale": li < n - 1})
+                             "stale": li < n - 1 or not p.volume.values[n - 1, j] > 0})
     closed.sort(key=lambda x: x["exit_idx"], reverse=True)
     navs = [r["nav"] for r in nav_rows]
     last = nav_rows[-1] if nav_rows else {"nav": K.CAPITAL, "n_open": 0, "exposure": 0.0}
@@ -212,7 +213,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
         if pc in probe.frames and len(probe.frames[pc]):
             pd_ = [str(x)[:10] for x in probe.frames[pc].index]
             latest = pd_[-1]
-            if latest == now.strftime("%Y-%m-%d") and now.time() < dt.time(15, 45):
+            if latest == now.strftime("%Y-%m-%d") and now.time() < FINAL_BAR_TIME:
                 latest = pd_[-2] if len(pd_) > 1 else latest
             if latest <= last_done:
                 return {"status": "already_done", "as_of": latest}
@@ -257,7 +258,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
             warnings.append(f"{acc} 계좌: 이전 기록과 다른 과거 청산 {changed}건(가격 데이터 수정으로 보임)")
         stale = [h["name"] for h in views[acc]["holdings"] if h["stale"]]
         if stale:
-            warnings.append(f"{acc} 보유 중 오늘 시세 없는 종목: {', '.join(stale[:5])}(거래정지 가능성)")
+            warnings.append(f"{acc} 보유 중 오늘 거래 없는 종목: {', '.join(stale[:5])}(거래정지 가능성)")
 
     # 오늘 일어난 일
     events = []

@@ -83,6 +83,90 @@ def test_c_fill_price_and_entry_day_rules():
     assert t.half_idx == 1 and t.r1 == pytest.approx(0.12) and t.stop == 100.0
 
 
+# ---------- 거래정지일(거래량 0) ----------
+def halted_arrays(o, h, l, c, v, m50=None):
+    """build 경로와 같은 arrays()를 거친다. v=0인 날이 거래정지일."""
+    from types import SimpleNamespace
+    from minervini.trades import arrays
+    df = lambda x: pd.DataFrame({"X": np.array(x, dtype=float)})
+    p = Panel(df(o), df(h), df(l), df(c), df(v))
+    return arrays(p, SimpleNamespace(close=df(c), ma50=df(m50 if m50 is not None else [0] * len(c))))
+
+
+def test_halt_day_zero_prices_do_not_stop_out():
+    a = halted_arrays(o=[100, 0, 0, 101], h=[100, 0, 0, 103], l=[100, 0, 0, 99], c=[100, 100, 100, 102], v=[9, 0, 0, 9])
+    t = path_a(a, 0, "X", 0, 90, True)
+    assert t.status == "open" and t.last_idx == 3
+
+
+def test_halt_resume_gap_down_fills_at_resume_open():
+    a = halted_arrays(o=[100, 0, 80], h=[100, 0, 82], l=[100, 0, 75], c=[100, 100, 78], v=[9, 0, 9])
+    t = path_a(a, 0, "X", 0, 90, True)
+    assert (t.exit_idx, t.exit_px, t.reason) == (2, 80.0, "stop")
+
+
+def test_halt_day_with_filled_prices_is_also_skipped():
+    # 시가·고가·저가가 종가로 채워져 오는 정지일: 50일선·손절 모두 판정하지 않는다
+    a = halted_arrays(o=[100, 101, 90, 111], h=[100, 113, 90, 112], l=[100, 100.5, 90, 110], c=[100, 111, 90, 111],
+                      v=[9, 9, 0, 9], m50=[0, 0, 105, 100])
+    t = path_a(a, 0, "X", 0, 90, True)
+    assert t.status == "open" and t.half_idx == 1
+
+
+def test_time_limit_reached_during_halt_exits_at_resume_open():
+    n = K.MAX_HOLD + 4
+    o, h, l, c, v = [100.0] * n, [101.0] * n, [99.0] * n, [100.0] * n, [9] * n
+    for q in (K.MAX_HOLD, K.MAX_HOLD + 1):
+        o[q] = h[q] = l[q] = v[q] = 0
+    o[K.MAX_HOLD + 2] = 97.0
+    a = halted_arrays(o, h, l, c, v)
+    t = path_a(a, 0, "X", 0, 90, True)
+    assert (t.exit_idx, t.exit_px, t.reason) == (K.MAX_HOLD + 2, 97.0, "time")
+    still = halted_arrays(*(x[: K.MAX_HOLD + 2] for x in (o, h, l, c, v)))
+    assert path_a(still, 0, "X", 0, 90, True).status == "open"      # 정지 중에는 청산을 기록하지 않는다
+
+
+def test_c_order_not_filled_on_halt_day():
+    a = halted_arrays(o=[95, 100, 101], h=[96, 100, 102], l=[94, 100, 100], c=[95, 100, 101], v=[9, 0, 9])
+    assert path_c(a, 0, "X", 0, pivot=100, rs=90, gate=True) is None
+
+
+def test_halt_after_half_exit_breakeven_fills_at_resume_open():
+    a = halted_arrays(o=[100, 101, 0, 90], h=[100, 113, 0, 95], l=[100, 100.5, 0, 88], c=[100, 110, 110, 92], v=[9, 9, 0, 9])
+    t = path_a(a, 0, "X", 0, 90, True)
+    assert (t.half_idx, t.exit_idx, t.exit_px, t.reason) == (1, 3, 90.0, "breakeven")
+
+
+@pytest.mark.parametrize("v2,c2", [(np.nan, 100), (0, np.nan), (np.nan, np.nan)])
+def test_c_holds_through_halt_or_missing_row_after_entry(v2, c2):
+    a = halted_arrays(o=[95, 97, 0, 101], h=[96, 102, 0, 103], l=[94, 96, 0, 100], c=[95, 101, c2, 102], v=[9, 9, v2, 9])
+    t = path_c(a, 0, "X", 0, pivot=100, rs=90, gate=True)
+    assert t.status == "open" and t.last_idx == 3
+
+
+def test_closed_trades_never_change_as_days_are_added():
+    """매일 처음부터 다시 계산하므로, 날짜가 늘어도 이미 적은 청산은 그대로여야 한다(정지일 섞음)."""
+    rng = np.random.default_rng(3)
+    n = K.MAX_HOLD + 30
+    n_closed = 0
+    for _ in range(12):
+        c = 100 * np.exp(np.cumsum(rng.normal(0.001, 0.012, n)))
+        v = np.where(rng.random(n) < 0.12, 0.0, 9.0)
+        v[0], v[K.MAX_HOLD - 1:K.MAX_HOLD + 2] = 9.0, 0.0
+        o, h, l = (np.where(v > 0, c * k, 0.0) for k in (0.998, 1.012, 0.988))
+        done = None
+        for m in range(2, n + 1):
+            t = path_a(halted_arrays(o[:m], h[:m], l[:m], c[:m], v[:m]), 0, "X", 0, 90, True)
+            now = (t.exit_idx, t.exit_px, t.reason) if t.status == "closed" else None
+            if done:
+                assert now == done
+            elif now:
+                assert now[0] == m - 1 and v[now[0]] > 0        # 청산은 그날, 거래가 있는 날에만 적힌다
+                done = now
+        n_closed += done is not None
+    assert n_closed == 12
+
+
 # ---------- 포트폴리오 ----------
 def closed_trade(code, entry, exit_, ret, gate=True, rs=50.0):
     t = Trade("A", code, entry, entry, 100.0, rs, gate, status="closed", exit_idx=exit_, exit_px=100 * (1 + ret + K.COST),
@@ -121,6 +205,16 @@ def test_nav_series_and_mdd():
     assert max_drawdown([100, 120, 90, 130]) == pytest.approx(-0.25)
 
 
+def test_halted_holding_is_flagged():
+    from types import SimpleNamespace
+    df = lambda x: pd.DataFrame({"X": np.array(x, dtype=float)}, index=["d0", "d1"])
+    for vol, flag in (([9, 0], True), ([9, 9], False)):
+        p = Panel(df([100, 0]), df([100, 0]), df([100, 0]), df([100, 100]), df(vol))
+        res = replay([Trade("A", "X", 0, 0, 100.0, 90, True, stop=92.0)], 0)
+        v = daily.account_view("A", res, [], p, SimpleNamespace(close=p.close), {"X": "종목"}, ["d0", "d1"], 2, 0)
+        assert v["holdings"][0]["stale"] is flag
+
+
 # ---------- 지표 ----------
 def synthetic_panel(n=330, breakout=300, codes=("X", "Y")):
     dates = pd.bdate_range("2025-06-02", periods=n).strftime("%Y-%m-%d")
@@ -146,6 +240,46 @@ def test_first_breakout_signal_once():
     assert bool(fa.iloc[300]) is True
     assert not fa.iloc[301:321].any()                            # 20일 안 재신호 없음
     assert 0 <= f.breadth.iloc[-1] <= 1
+
+
+# ---------- 미완성 막대 ----------
+def test_today_bar_is_dropped_until_aftermarket_close():
+    p = synthetic_panel()
+    day = dt.date.fromisoformat(p.dates[-1])
+    at = lambda h, m: dt.datetime(day.year, day.month, day.day, h, m, tzinfo=daily.KST)
+    for h, m in ((10, 0), (15, 50), (18, 20), (20, 4)):
+        assert daily.drop_unfinished_today(p, at(h, m)).dates[-1] == p.dates[-2]
+    for h, m in ((20, 5), (20, 41), (23, 11)):
+        assert daily.drop_unfinished_today(p, at(h, m)).dates[-1] == p.dates[-1]
+    after_midnight = at(0, 30) + dt.timedelta(days=1)
+    assert daily.drop_unfinished_today(p, after_midnight).dates[-1] == p.dates[-1]
+
+
+def test_run_treats_today_as_not_ready_before_aftermarket_close(tmp_path):
+    p = synthetic_panel()
+    (tmp_path / "l").mkdir()
+    (tmp_path / "l" / "last_date.txt").write_text(p.dates[-2] + "\n")
+    listing = pd.DataFrame({"Code": ["005930"], "Name": ["삼성전자"], "Market": "KOSPI"})
+    calls = []
+
+    class FullFetch(Exception):
+        pass
+
+    def fetch(cs, start, end=None, **kw):
+        if start == K.DATA_START:
+            raise FullFetch
+        calls.append(len(cs))
+        r = FetchResult()
+        r.frames["005930"] = pd.DataFrame({"Close": 1.0}, index=pd.to_datetime(p.dates))
+        return r
+    day = dt.date.fromisoformat(p.dates[-1])
+    kw = dict(fetch_listing=lambda: listing, fetch_index=None, fetch_many=fetch)
+    out = daily.run(tmp_path / "l", tmp_path / "s", False, dt.datetime(day.year, day.month, day.day, 18, 20, tzinfo=daily.KST),
+                    None, **kw)
+    assert out["status"] == "already_done" and len(calls) == 1
+    with pytest.raises(FullFetch):                      # 같은 날 정규 배치(20:41)는 전 종목을 새로 받아 처리한다
+        daily.run(tmp_path / "l", tmp_path / "s", False, dt.datetime(day.year, day.month, day.day, 20, 41, tzinfo=daily.KST),
+                  None, **kw)
 
 
 # ---------- 전체 흐름(가짜 데이터) ----------
@@ -199,6 +333,69 @@ def test_daily_run_end_to_end(tmp_path):
     out3 = daily.run(tmp_path / "l3", tmp_path / "s3", False, now, None, **{**kw, "fetch_listing": lambda: lst2})
     assert out3["status"] == "processed"
     assert any("2027-01-29 목록 사용" in w for w in out3["ctx"]["warnings"])
+
+
+def test_daily_run_holds_through_halt_and_exits_at_resume_open(tmp_path):
+    """운영처럼 같은 장부에 하루씩 이어서 돌린다: 진입 → 거래정지 이틀(시가·고가·저가·거래량 0) → 갭 하락 재개."""
+    dates = pd.bdate_range(K.DATA_START, "2026-12-14")
+    n = len(dates)
+    b = list(dates.strftime("%Y-%m-%d")).index("2026-12-08")        # 돌파일. 정지 = b+2, b+3, 재개 = b+4(마지막 날)
+    assert b + 4 == n - 1
+    frames = {}
+    for k in range(40):                                             # 꾸준히 오르는 종목들: 게이트를 열어 둔다
+        c = 5000 * np.exp(np.arange(n) * (0.0008 + 0.00001 * k))
+        frames[f"{k + 1:05d}0"] = pd.DataFrame({"Open": c, "High": c * 1.005, "Low": c * 0.995, "Close": c, "Volume": 1e6},
+                                               index=dates)
+    c = 10000 * np.exp(np.arange(n) * 0.001)
+    peak = c[420]
+    c[421:] = peak * 0.95 * np.exp(np.arange(n - 421) * 0.0002)     # 5% 눌림 뒤 옆걸음
+    c[b:] = [peak * x for x in (1.04, 1.05, 1.05, 1.05, 0.80)]
+    x = pd.DataFrame({"Open": c * 0.999, "High": c * 1.005, "Low": c * 0.995, "Close": c, "Volume": 1e6}, index=dates)
+    x.iloc[b, x.columns.get_loc("Open")] = c[b - 1]
+    x.iloc[b, x.columns.get_loc("Volume")] = 4e6
+    x.iloc[[b + 2, b + 3], [x.columns.get_loc(col) for col in ("Open", "High", "Low", "Volume")]] = 0.0
+    frames["900000"] = x
+    listing = pd.DataFrame({"Code": list(frames), "Name": [f"종목{i}" for i in range(40)] + ["정지종목"], "Market": "KOSPI"})
+
+    def no(*a, **k):
+        raise ConnectionError("x")
+
+    def day(i):
+        def fetch(cs, start, end=None, **kw):
+            r = FetchResult()
+            for code in cs:
+                r.frames[code] = frames[code].iloc[: i + 1]
+            return r
+        d = dates[i]
+        out = daily.run(tmp_path / "l", tmp_path / "s", False, dt.datetime(d.year, d.month, d.day, 20, 41, tzinfo=daily.KST), None,
+                        fetch_listing=lambda: listing, fetch_index=no, fetch_many=fetch, fetch_sectors=no)
+        assert out["status"] == "processed" and out["as_of"] == str(d.date())
+        rows = {}
+        for acc in "AC":
+            t = pd.read_csv(tmp_path / "l" / acc / "trades.csv", dtype={"code": str})
+            t = t[t["code"] == "900000"]
+            assert len(t) == 1
+            rows[acc] = t.iloc[0]
+        navs = {acc: (tmp_path / "l" / acc / "nav.csv").read_text().splitlines() for acc in "AC"}
+        return out, rows, navs
+
+    prev = None
+    for i in range(b, b + 5):
+        out, rows, navs = day(i)
+        warn = " ".join(out["ctx"]["warnings"])
+        assert "이전 기록과 다른" not in warn
+        for acc in "AC":
+            if prev:
+                assert navs[acc][:-1] == prev[acc]                  # 이미 적은 평가액은 그대로, 하루만 늘어난다
+            halted = i in (b + 2, b + 3)
+            assert (f"{acc} 보유 중 오늘 거래 없는 종목: 정지종목" in warn) is halted
+            if i < b + 4:
+                assert rows[acc]["status"] == "open"
+            else:
+                r = rows[acc]
+                assert (r["status"], r["exit_date"], r["reason"]) == ("closed", "2026-12-14", "stop")
+                assert r["exit_px"] == pytest.approx(x["Open"].iloc[-1], abs=0.01)
+        prev = navs
 
 
 def test_daily_skips_incomplete_data(tmp_path):
