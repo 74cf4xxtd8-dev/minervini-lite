@@ -2,6 +2,7 @@
 
 청산(공통): 손절 -8% → +12%에서 절반 익절 후 본전 스톱 → 절반 뒤 종가가 50일선 아래면 나머지 청산 → 최대 120거래일.
 같은 날에는 손절 → 절반 익절 → 50일선 순서로 본다.
+거래정지일(거래량 0)에는 체결도 판정도 하지 않는다. 120일 한도가 정지 중에 차면 재개 첫날 시가에 판다.
 """
 from __future__ import annotations
 
@@ -65,21 +66,25 @@ class Arrays:
 
 
 def arrays(p: Panel, f: Features) -> Arrays:
-    return Arrays(o=p.open.values.astype(float), h=p.high.values.astype(float), l=p.low.values.astype(float),
-                  c=f.close.values.astype(float), m50=f.ma50.values.astype(float))
+    """체결 판정용 배열. 거래정지일(거래량 0)은 비운다: 네이버 일봉은 그날 시가·고가·저가를 0으로 주는 일이 많다."""
+    traded = p.volume.values.astype(float) > 0          # 빈 값(NaN)도 거래 없음
+    m = lambda df: np.where(traded, df.values.astype(float), np.nan)
+    return Arrays(o=m(p.open), h=m(p.high), l=m(p.low), c=m(f.close), m50=f.ma50.values.astype(float))
 
 
 def _run_exits(a: Arrays, j: int, t: Trade, first_q: int, close_at_end: bool) -> Trade:
     E = t.entry_px
     max_q = t.entry_idx + K.MAX_HOLD
-    end = min(max_q, a.n - 1)
     last = None
     half = t.half_idx is not None
-    for q in range(first_q, end + 1):
+    for q in range(first_q, a.n):
         cq = a.c[q, j]
         if np.isnan(cq):
             continue
         oq = a.o[q, j] if a.o[q, j] > 0 else cq
+        if q > max_q:                    # 한도 날에 거래가 없었다 → 재개 첫날 시가
+            t.status, t.exit_idx, t.exit_px, t.reason, t.last_idx = "closed", q, oq, "time", q
+            return t
         if a.l[q, j] <= t.stop:
             t.status, t.exit_idx, t.exit_px = "closed", q, min(oq, t.stop)
             t.reason = "breakeven" if half else "stop"
@@ -93,9 +98,11 @@ def _run_exits(a: Arrays, j: int, t: Trade, first_q: int, close_at_end: bool) ->
             t.status, t.exit_idx, t.exit_px, t.reason, t.last_idx = "closed", q, cq, "ma50", q
             return t
         last = q
+        if q == max_q:
+            break
     if last is not None:
         t.last_idx = last
-    reached_time = max_q <= a.n - 1
+    reached_time = last == max_q
     if (reached_time or close_at_end) and last is not None:
         t.status, t.exit_idx, t.exit_px = "closed", last, a.c[last, j]
         t.reason = "time" if reached_time else "data_end"
