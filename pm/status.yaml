@@ -19,14 +19,11 @@ next_milestones:
   - {id: C4, title: "기존 PC 봇 중지·기존 저장소 보관", due: 2026-12-20, status: done}
   - {id: C5, title: "모의 3개월 보고", due: 2027-03-05, status: planned}
 this_week:
-  - {task: "엔진 오류 수정 PR 만들기·병합 승인(D-T9)", who: owner, when: "12-26 목표, 늦어도 12-30 20:30 전"}
+  - {task: "엔진 오류 수정 PR #35 병합 승인(D-T9)", who: owner, when: "12-26 목표, 늦어도 12-30 20:30 전"}
   - {task: "장부 누락 방지 PR ② (재현 시험·독립 검토 포함)", who: agent, when: "12-29까지"}
   - {task: "Telegram 저녁 요약 수신 확인", who: owner, when: "평일 저녁"}
-  - {task: "저장소 이름 변경 링크 PR 준비(이슈 #13, 보고서 3.2)", who: agent, when: "12-27 전(12-20 기한 넘김)"}
-  - {task: "새 시각 첫 배치 확인(20:41 예약·20:50 깨우기, ledger 커밋 시각)", who: pm, when: "12-21 밤"}
-  - {task: "daily.py LAST_SCHEDULE을 새 마지막 회차('11 14 * * 1-5')로 맞춤 — 안 맞추면 데이터 불완전 경고가 안 감", who: agent, when: "다음 배치 전"}
 decisions_pending:
-  - {id: D-T9, title: "엔진 오류 수정 PR 병합 승인 (T-19, 병합되면 규칙 v1.2, 브랜치 fix/engine-halt-name-time)", due: 2026-12-30, recommended: "승인. 12-30 20:30을 넘기면 01-12 이후"}
+  - {id: D-T9, title: "엔진 오류 수정 PR 병합 승인 (PR #35, T-19, 병합되면 규칙 v1.2)", due: 2026-12-30, recommended: "승인. 12-30 20:30을 넘기면 01-12 이후"}
 decisions_recent:
   - {id: T-19, title: "엔진 오류 수정 규칙 확정: 거래정지일·이름 거름·20:05·정지 경고 (적용은 병합 뒤, 이슈 #30)", date: 2026-12-23}
   - {id: T-18, title: "일일 배치 20:41·깨우기 20:50으로 이동 (애프터마켓 20:00 마감 뒤, PR #23)", date: 2026-12-20}
@@ -43,4 +40,4 @@ links:
   wbs: pm/PM-03_WBS.md
   milestones: pm/PM-04_공정마일스톤.md
   dashboard: https://74cf4xxtd8-dev.github.io/trend-following/
-  open_prs: ["#20 H-01 비용 시험 결과(draft, 병합 안 함)"]
+  open_prs: ["#35 엔진 오류 수정(D-T9)", "#20 H-01 비용 시험 결과(draft, 병합 안 함)"]
