@@ -41,4 +41,4 @@ links:
   wbs: pm/PM-03_WBS.md
   milestones: pm/PM-04_공정마일스톤.md
   dashboard: https://74cf4xxtd8-dev.github.io/trend-following/
-  open_prs: ["#20 H-01 비용 시험 결과(draft, 병합 안 함)"]
+  open_prs: ["#36 장부 누락 방지(D-T10)", "#20 H-01 비용 시험 결과(draft, 병합 안 함)"]
