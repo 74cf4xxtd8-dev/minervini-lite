@@ -121,7 +121,7 @@ def difference_warnings(acc: str, diff: dict, left: dict, n_missing: int) -> lis
             continue
         why = []
         if any(c in left for c, _ in items):
-            why.append("상장목록에서 빠진 종목 있음")
+            why.append("상장목록에서 빠진 종목 있음, 그 종목의 일봉이 끊겼다 돌아왔을 수 있음")
         if n_missing:
             why.append(f"오늘 일봉을 못 받은 다른 종목 {n_missing}개 때문에 RS·게이트가 달라졌을 수 있음")
         why.append("가격 데이터 수정이나 규칙·대상 종목 변경 가능성")

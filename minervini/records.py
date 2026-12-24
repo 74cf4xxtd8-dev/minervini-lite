@@ -243,7 +243,8 @@ def compare_previous(old: list[dict], closed: list[dict], holdings: list[dict], 
             continue
         c = new[key]
         sig_old = (r["exit_date"], f"{float(r['ret']):.4f}") if was_closed and _past(r["exit_date"], last_done, as_of) else None
-        sig_new = (c["exit_date"], f"{c['ret']:.4f}") if c and _past(c["exit_date"], last_done, as_of) else None
+        # 장부의 ret은 소수 6자리다. 새 값도 같은 자리로 맞춘 뒤 비교해야 반올림 경계에서 헛경고가 없다
+        sig_new = (c["exit_date"], f"{round(c['ret'], 6):.4f}") if c and _past(c["exit_date"], last_done, as_of) else None
         if sig_old != sig_new:
             out["changed"].append(item)
     for (code, entry), c in new.items():

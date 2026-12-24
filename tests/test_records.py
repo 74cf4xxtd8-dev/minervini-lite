@@ -351,6 +351,14 @@ def test_compare_previous_finds_each_kind_of_difference():
         {"lost_open": ["1"], "lost_closed": ["2"], "changed": ["3", "4"], "added": ["6"]}
 
 
+def test_compare_previous_ignores_rounding_of_recorded_return():
+    ret = 0.17095003                                                   # 장부에는 0.17095로 적힌다. 4자리로는 0.1709와 0.1710으로 갈린다
+    old = [row("1", "closed", "2026-12-01", "2026-12-03", str(round(ret, 6)))]
+    new = [row("1", "closed", "2026-12-01", "2026-12-03", ret)]
+    assert f"{float(old[0]['ret']):.4f}" != f"{ret:.4f}"
+    assert not any(records.compare_previous(old, new, [], "2026-12-04", "2026-12-07").values())
+
+
 def test_lost_holding_is_reported_with_its_cause(full, ledger, monkeypatch):
     """상장 중인 보유 종목의 과거 가격이 고쳐져 신호가 없어지면: 거래는 다시 계산하되 사라졌다고 알린다."""
     code = held_code(full, "A")
