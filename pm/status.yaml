@@ -4,9 +4,9 @@ schema: pm-status/v1
 project: trend-following   # 2026-12 이름 변경(D-T6), 옛 이름 minervini-lite
 name: 추세추종(Minervini)
 priority: 3
-updated: 2026-12-23
-updated_by: 추세추종 담당 세션 (엔진 오류 수정 T-19, 병합 승인 대기 D-T9)
-phase: "C4 완료 → 모의 운영 (2026-12-01 시작, PAPER, 규칙 v1.1). 기존 PC 봇은 12-15 중지·보관"
+updated: 2026-12-24
+updated_by: 추세추종 담당 세션 (장부 누락 방지 T-20, 병합 승인 대기 D-T10)
+phase: "C4 완료 → 모의 운영 (2026-12-01 시작, PAPER, 규칙 v1.2). 기존 PC 봇은 12-15 중지·보관"
 health: green
 health_reason: "2주 병행(12-01~12-11) 9거래일 모두 처리, 누락 없음(pm/reports/2026-12_C4_병행점검.md). GitHub 예약 실행은 여전히 8시간 이상 늦어 깨우기 작업이 처리 중(T-13). 12-20부터 배치 20:41·깨우기 20:50(T-18)"
 owner_time:
@@ -19,13 +19,14 @@ next_milestones:
   - {id: C4, title: "기존 PC 봇 중지·기존 저장소 보관", due: 2026-12-20, status: done}
   - {id: C5, title: "모의 3개월 보고", due: 2027-03-05, status: planned}
 this_week:
-  - {task: "엔진 오류 수정 PR #35 병합 승인(D-T9)", who: owner, when: "12-26 목표, 늦어도 12-30 20:30 전"}
-  - {task: "장부 누락 방지 PR ② (재현 시험·독립 검토 포함)", who: agent, when: "12-29까지"}
+  - {task: "규칙 v1.2 첫 배치 확인 (PR #35 병합 뒤 12-24 밤)", who: agent, when: "12-24 밤"}
+  - {task: "장부 누락 방지 PR 병합 승인(D-T10)", who: owner, when: "늦어도 12-30 20:30 전"}
   - {task: "Telegram 저녁 요약 수신 확인", who: owner, when: "평일 저녁"}
 decisions_pending:
-  - {id: D-T9, title: "엔진 오류 수정 PR 병합 승인 (PR #35, T-19, 병합되면 규칙 v1.2)", due: 2026-12-30, recommended: "승인. 12-30 20:30을 넘기면 01-12 이후"}
+  - {id: D-T10, title: "장부 누락 방지 PR 병합 승인 (T-20, 배치가 ledger/universe.csv를 새로 기록)", due: 2026-12-30, recommended: "승인. 12-30 20:30을 넘기면 01-12 이후"}
 decisions_recent:
-  - {id: T-19, title: "엔진 오류 수정 규칙 확정: 거래정지일·이름 거름·20:05·정지 경고 (적용은 병합 뒤, 이슈 #30)", date: 2026-12-23}
+  - {id: T-20, title: "장부 누락 방지 확정: 장부 종목 일봉 실패 시 멈춤, 상장폐지 청산, 마지막 기록 유지 (적용은 병합 뒤, 이슈 #30)", date: 2026-12-24}
+  - {id: T-19, title: "엔진 오류 수정 규칙 확정: 거래정지일·이름 거름·20:05·정지 경고, 규칙 v1.2 (옛 D-T9, 12-23 승인, 12-24 PR #35 병합)", date: 2026-12-23}
   - {id: T-18, title: "일일 배치 20:41·깨우기 20:50으로 이동 (애프터마켓 20:00 마감 뒤, PR #23)", date: 2026-12-20}
   - {id: T-17, title: "왕복 비용 0.25% → 0.45%, 규칙 v1.1 (옛 D-T7, PR #21)", date: 2026-12-15}
   - {id: T-16, title: "테마 데이터 출처 조사 착수·결과 반영 (옛 D-T7, PR #17)", date: 2026-12-15}
@@ -40,4 +41,4 @@ links:
   wbs: pm/PM-03_WBS.md
   milestones: pm/PM-04_공정마일스톤.md
   dashboard: https://74cf4xxtd8-dev.github.io/trend-following/
-  open_prs: ["#35 엔진 오류 수정(D-T9)", "#20 H-01 비용 시험 결과(draft, 병합 안 함)"]
+  open_prs: ["#36 장부 누락 방지(D-T10)", "#20 H-01 비용 시험 결과(draft, 병합 안 함)"]

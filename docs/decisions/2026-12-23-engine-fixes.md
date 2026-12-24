@@ -1,6 +1,6 @@
 # 엔진 오류 수정: 거래정지일·이름 거름·미완성 막대·정지 경고 (규칙 v1.2, 2026-12-23)
 
-- 상태: **담당 세션 확정(G-05), 병합 승인 대기(②).** 병합되면 규칙 v1.2가 된다. 결정 기록 `pm/decisions.md` T-19, 이슈 #30.
+- 상태: **승인·적용**(2026-12-23 소유자 승인, 12-24 PR #35 병합 `ec7f6b3`, 규칙 v1.2). 결정 기록 `pm/decisions.md` T-19, 이슈 #30.
 - 바꾸는 것: `minervini/trades.py`, `universe.py`, `daily.py`와 시험. `config.py`의 숫자, `ledger/`, `daily.yml`은 바꾸지 않는다.
 - 근거 자료: 브랜치 `research/engine-fixes`의 `research/engine_fixes/README.md`·`results.md` (PR #33, 병합 안 함)
 
