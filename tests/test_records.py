@@ -136,11 +136,16 @@ def test_held_stock_that_left_the_list_is_still_calculated(full, ledger, acc):
     assert a[a.code == code].to_csv(index=False) == b[b.code == code].to_csv(index=False)
 
 
-def test_leaving_stocks_do_not_change_past_rs_and_gate(full, ledger):
+def test_leaving_stocks_do_not_change_past_rs_and_gate(full, ledger, tmp_path):
     """장부와 상관없는 종목이 한꺼번에 빠져도 RS·게이트의 과거가 같아 이전 거래가 바뀌지 않는다."""
     used = {c for acc in "AC" for c in trades(full[DAYS[0]], acc).code}
-    gone = set(sorted(ALL - used)[:20])
+    weak = sorted(ALL - used, key=lambda c: FRAMES[c].Close.iloc[-1] / FRAMES[c].Close.iloc[-126])
+    gone = set(weak[:20])                                              # RS 하위 종목이 빠지면 나머지의 순위가 크게 밀린다
     assert len(gone) == 20
+    forgot = tmp_path / "forgot"                                       # 대조: 빠진 종목을 잊으면 과거가 실제로 바뀐다
+    shutil.copytree(ledger, forgot)
+    (forgot / records.UNIVERSE_FILE).unlink()
+    assert warns(run_day(forgot, DAY1, listed=ALL - gone), "계좌")
     out = run_day(ledger, DAY1, listed=ALL - gone)
     assert out["status"] == "processed" and not out["ctx"]["warnings"]
     for acc in "AC":
@@ -192,20 +197,35 @@ def test_unlisted_closed_trade_without_bars_is_unchanged(full, ledger, acc):
     check_past_kept(full[DAY0], ledger, acc, DAY0)
 
 
-def test_truncated_bars_do_not_drop_the_trade(full, ledger, monkeypatch):
-    """상장 중인 보유 종목의 일봉이 앞부분이 잘려 와서 진입일이 없으면 기록을 유지한다."""
+@pytest.mark.parametrize("bars", [5, 120])
+def test_truncated_bars_are_treated_as_missing(full, ledger, monkeypatch, bars):
+    """앞부분이 잘린 일봉: 상장 중이면 그날을 멈추고, 목록 밖이면 기록을 유지한다."""
     code = held_code(full, "A")
-    entry = trades(ledger).query("code == @code").entry_date.iloc[0]
-    monkeypatch.setitem(FRAMES, code, FRAMES[code][FRAMES[code].index > entry])
+    monkeypatch.setitem(FRAMES, code, FRAMES[code].iloc[-bars:])
     out = run_day(ledger, DAY1)
+    assert out["status"] == "data_incomplete" and code in out["message"]
+    out = run_day(ledger, DAY1, listed=ALL - {code})
     assert out["status"] == "processed" and warns(out, "A", "일봉이 끊김", code)
     check_past_kept(full[DAY0], ledger, "A", DAY0)
 
 
-def test_bars_coming_back_restore_normal_calculation(full, ledger):
+@pytest.mark.parametrize("acc", ["A", "C"])
+def test_bars_coming_back_off_list_do_not_rewrite_past_value(full, ledger, tmp_path, acc):
+    """목록 밖 보유 종목의 일봉이 이틀 끊겼다 돌아와도 이미 적은 평가액은 그대로다."""
+    code = held_code(full, acc)
+    for k, day in enumerate(DAYS[:5]):
+        prev = tmp_path / f"p{k}"
+        shutil.copytree(ledger, prev)
+        out = run_day(ledger, day, listed=ALL - {code}, fail=(code,) if k < 2 else ())
+        check_past_kept(prev, ledger, acc, ([DAY0] + DAYS)[k])
+        assert not warns(out, "이전 기록과 다름")
+
+
+def test_bars_coming_back_with_listing_restore_normal_calculation(full, ledger):
+    """목록에도 돌아오면 정상 계산으로 돌아가고, 과거 평가액이 달라졌다고 알린다."""
     code = held_code(full, "A")
     run_day(ledger, DAYS[0], listed=ALL - {code}, fail=(code,))
-    run_day(ledger, DAYS[1])
+    assert warns(run_day(ledger, DAYS[1]), "A 계좌", "과거 평가액 1일", DAYS[0])
     for f in ("trades.csv", "nav.csv"):
         assert (ledger / "A" / f).read_text(encoding="utf-8") == (full[DAYS[1]] / "A" / f).read_text(encoding="utf-8")
 
@@ -224,6 +244,94 @@ def test_empty_tables_count_toward_the_two_percent_limit(full, ledger):
     other = sorted(ALL - used)
     assert run_day(ledger, DAY1, empty=other[:1], fail=other[1:2])["status"] == "data_incomplete"      # 2/80 = 2.5%
     assert run_day(ledger, DAY1, empty=other[:1])["status"] == "processed"
+
+
+def test_stop_message_is_sent_only_at_the_last_schedule(full, ledger, monkeypatch):
+    code = held_code(full, "A")
+    assert run_day(ledger, DAY1, fail=(code,))["notify"] is False
+    monkeypatch.setattr(daily, "LAST_SCHEDULE", None)                  # run_day는 schedule=None으로 돈다
+    assert run_day(ledger, DAY1, fail=(code,))["notify"] is True
+
+
+# ---------- 일시적 실패·복귀 뒤에도 과거가 그대로인가(독립 검토 지적) ----------
+@pytest.mark.parametrize("acc", ["A", "C"])
+def test_delist_exit_is_not_backdated_after_missing_bars(full, ledger, tmp_path, acc):
+    """폐지 뒤 이틀은 일봉이 안 와 보유로 적었고, 사흘째에야 온 경우: 사흘째에 닫는다."""
+    code = held_code(full, acc)
+    for k, day in enumerate(DAYS[:5]):
+        prev = tmp_path / f"p{k}"
+        shutil.copytree(ledger, prev)
+        out = run_day(ledger, day, listed=ALL - {code}, ends={code: DAY0}, fail=(code,) if k < 2 else ())
+        check_past_kept(prev, ledger, acc, ([DAY0] + DAYS)[k])
+        r = trades(ledger, acc).query("code == @code").iloc[0]
+        assert r.status == "open" if k < 2 else (r.reason, r.exit_date) == ("delist", DAYS[2])
+        assert bool(warns(out, acc, "상장폐지", code)) == (k == 2)
+        assert not warns(out, "이전 기록과 다름") and not warns(out, "새로 생김")
+
+
+def test_name_filtered_then_delisted_is_closed_when_it_really_leaves(full, ledger, tmp_path, monkeypatch):
+    """이름 거름으로 먼저 빠지고 상장목록에는 남아 있으면 폐지가 아니다. 나중에 폐지되면 그날 닫는다."""
+    code = held_code(full, "A")
+    real = daily.common_stocks
+    monkeypatch.setattr(daily, "common_stocks", lambda lst: real(lst)[lambda d: d.Code != code].reset_index(drop=True))
+    for k, day in enumerate(DAYS[:5]):
+        prev = tmp_path / f"p{k}"
+        shutil.copytree(ledger, prev)
+        run_day(ledger, day, listed=ALL if k < 3 else ALL - {code}, ends={code: DAY0})
+        check_past_kept(prev, ledger, "A", ([DAY0] + DAYS)[k])
+        r = trades(ledger).query("code == @code").iloc[0]
+        assert r.status == "open" if k < 3 else (r.reason, r.exit_date) == ("delist", DAYS[3])
+
+
+@pytest.mark.parametrize("acc", ["A", "C"])
+def test_recorded_delist_exit_stays_when_the_stock_reappears(full, ledger, tmp_path, acc):
+    code = held_code(full, acc)
+    run_day(ledger, DAYS[0], listed=ALL - {code}, ends={code: DAY0})
+    for k, kw in enumerate([{}, {"listed": ALL - {code}, "ends": {code: DAYS[1]}}, {}], start=1):
+        prev = tmp_path / f"p{k}"
+        shutil.copytree(ledger, prev)
+        out = run_day(ledger, DAYS[k], **kw)
+        check_past_kept(prev, ledger, acc, DAYS[k - 1])
+        r = trades(ledger, acc).query("code == @code").iloc[0]
+        assert (r.reason, r.exit_date) == ("delist", DAYS[0]) and not warns(out, "상장폐지")
+
+
+@pytest.mark.parametrize("acc", ["A", "C"])
+def test_signals_while_off_the_list_stay_unused_after_return(full, ledger, tmp_path, acc):
+    end = trades(full[DAYS[-1]], acc)
+    new = sorted(set(end[(end.entry_date > DAY0) & (end.entry_date < DAYS[-1])].code))
+    assert new
+    for k, day in enumerate(DAYS):
+        back = k == len(DAYS) - 1
+        prev = tmp_path / f"p{k}"
+        shutil.copytree(ledger, prev)
+        out = run_day(ledger, day, listed=ALL if back else ALL - set(new))
+        check_past_kept(prev, ledger, acc, ([DAY0] + DAYS)[k])
+        assert not warns(out, "새로 생김")
+    assert records.read_gaps(ledger) == {c: [(DAY0, DAYS[-1])] for c in new}
+    t = trades(ledger, acc)
+    assert not len(t[t.code.isin(new) & (t.entry_date > DAY0) & (t.entry_date < DAYS[-1])])
+
+
+def test_force_rerun_of_the_delisting_day_gives_the_same_ledger(full, ledger, monkeypatch):
+    code = held_code(full, "A")
+    kw = dict(listed=ALL - {code}, ends={code: DAY0})
+    run_day(ledger, DAY1, **kw)
+    files = ["A/trades.csv", "A/nav.csv", "C/trades.csv", "C/nav.csv", "universe.csv"]
+    before = [(ledger / f).read_text(encoding="utf-8") for f in files]
+    real = daily.run
+    monkeypatch.setattr(daily, "run", lambda led, site, force, *a, **k: real(led, site, True, *a, **k))
+    assert run_day(ledger, DAY1, **kw)["status"] == "processed"
+    assert [(ledger / f).read_text(encoding="utf-8") for f in files] == before
+
+
+def test_recorded_trade_takes_its_slot_before_same_day_candidates():
+    from minervini.portfolio import replay
+    from minervini.trades import Trade
+    rec = records.RecordedTrade("A", "R", 0, 0, 100.0, float("nan"), True, amount=1234.0, rec_ret=0.1)
+    others = [Trade("A", str(i), 0, 0, 100.0, 99.0, True) for i in range(K.MAX_POS)]
+    pos = replay(others + [rec], 0).positions
+    assert len(pos) == K.MAX_POS and pos[0].trade is rec and pos[0].amount == 1234.0
 
 
 # ---------- 이전 기록과 비교 ----------
