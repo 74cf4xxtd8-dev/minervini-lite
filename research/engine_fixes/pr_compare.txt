@@ -1,2 +1,3 @@
 마지막 줄의 첫 단어 = 비교할 브랜치. 이 파일을 고쳐 push하면 비교가 돈다.
 fix/ledger-missing-trades 2026-12-24 1차(12-23 장부, 도구 확인)
+fix/ledger-missing-trades 2026-12-24 2차(12-24 장부, 병합 판단용)
