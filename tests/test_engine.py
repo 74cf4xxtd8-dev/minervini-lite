@@ -383,18 +383,18 @@ def test_daily_run_holds_through_halt_and_exits_at_resume_open(tmp_path):
     for i in range(b, b + 5):
         out, rows, navs = day(i)
         warn = " ".join(out["ctx"]["warnings"])
-        assert "이전 기록과 다른" not in warn
-        for acc in "AC":
-            if prev:
-                assert navs[acc][:-1] == prev[acc]                  # 이미 적은 평가액은 그대로, 하루만 늘어난다
-            halted = i in (b + 2, b + 3)
-            assert (f"{acc} 보유 중 오늘 거래 없는 종목: 정지종목" in warn) is halted
+        for acc in "AC":                                            # 거래 상태를 먼저 본다: 가짜 손절이면 여기서 드러난다
             if i < b + 4:
                 assert rows[acc]["status"] == "open"
             else:
                 r = rows[acc]
                 assert (r["status"], r["exit_date"], r["reason"]) == ("closed", "2026-12-14", "stop")
                 assert r["exit_px"] == pytest.approx(x["Open"].iloc[-1], abs=0.01)
+            if prev:
+                assert navs[acc][:-1] == prev[acc]                  # 이미 적은 평가액은 그대로, 하루만 늘어난다
+            halted = i in (b + 2, b + 3)
+            assert (f"{acc} 보유 중 오늘 거래 없는 종목: 정지종목" in warn) is halted
+        assert "이전 기록과 다름" not in warn and "사라짐" not in warn
         prev = navs
 
 

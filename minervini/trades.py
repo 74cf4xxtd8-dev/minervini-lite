@@ -26,7 +26,7 @@ class Trade:
     status: str = "open"            # open | closed
     exit_idx: int | None = None
     exit_px: float | None = None
-    reason: str = ""                # stop | breakeven | ma50 | time | entry_day_stop
+    reason: str = ""                # stop | breakeven | ma50 | time | entry_day_stop | delist
     half_idx: int | None = None
     r1: float | None = None         # 절반 익절 수익률
     stop: float = 0.0
@@ -43,6 +43,10 @@ class Trade:
     def ret(self) -> float | None:
         g = self.gross
         return None if g is None else g - K.COST
+
+    def pnl(self, amount: float) -> float:
+        """청산된 거래의 실현손익."""
+        return amount * self.ret
 
     def mark(self, close_px: float, day_idx: int) -> float:
         """day_idx 종가 기준 평가 수익률(비용 포함)."""

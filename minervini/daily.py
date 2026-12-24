@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from minervini import collect, config as K, ftd, groups, report
+from minervini import collect, config as K, ftd, groups, records, report
 from minervini.indicators import Panel, compute
 from minervini.portfolio import max_drawdown, nav_series, replay
 from minervini.trades import arrays, c_orders, candidates_a, candidates_c
@@ -73,6 +73,10 @@ def account_view(acc, res, nav_rows, p, f, names, dates, n, start_idx):
             closed.append({"name": name, "code": t.code, "entry_date": dates[t.entry_idx], "exit_date": dates[t.exit_idx],
                            "ret": t.ret, "reason": t.reason, "pnl": pos.pnl, "exit_idx": t.exit_idx,
                            "entry_px": t.entry_px, "exit_px": t.exit_px, "amount": pos.amount, "half": t.half_idx is not None})
+        elif isinstance(t, records.RecordedTrade):
+            holdings.append({"name": name, "code": t.code, "entry_date": dates[t.entry_idx], "entry_px": t.entry_px,
+                             "last_px": t.last_px, "mark": t.rec_ret, "half": t.half_idx is not None, "stop": t.stop,
+                             "days": _days_between(t.entry_idx, n - 1), "amount": pos.amount, "stale": False})
         else:
             j = code_ix[t.code]
             col = close[: n, j]
@@ -100,17 +104,53 @@ def account_view(acc, res, nav_rows, p, f, names, dates, n, start_idx):
     }
 
 
-def compare_previous(ledger: Path, acc: str, new_closed: list[dict], as_of: str) -> int:
-    """이전 기록과 비교: 기준일 이전 청산 거래가 달라졌는지(데이터 수정 감지)."""
-    f = ledger / acc / "trades.csv"
-    if not f.exists():
-        return 0
-    old = pd.read_csv(f, dtype=str)
-    old = old[(old["status"] == "closed") & (old["exit_date"] < as_of)]
-    key = lambda d: (d["code"], d["entry_date"], d["exit_date"], f"{float(d['ret']):.4f}")
-    a = {key(r) for _, r in old.iterrows()}
-    b = {key({**c, "ret": c["ret"]}) for c in new_closed if c["exit_date"] < as_of}
-    return len(a ^ b)
+def _name_list(items: list[tuple[str, str]], cap: int = 5) -> str:
+    """[(코드, 이름)] → '이름(코드), …'. 길면 줄인다."""
+    items = list(dict.fromkeys(items))
+    more = f" 외 {len(items) - cap}개" if len(items) > cap else ""
+    return ", ".join(f"{n}({c})" for c, n in items[:cap]) + more
+
+
+def difference_warnings(acc: str, diff: dict, left: dict, n_missing: int) -> list[str]:
+    """이전 장부와 달라진 거래 경고. 원인은 이번 실행에서 아는 사실로만 말한다."""
+    out = []
+    for kind, what in [("lost_open", "보유 거래가 장부에서 사라짐"), ("lost_closed", "과거 청산 거래가 장부에서 사라짐"),
+                       ("changed", "과거 청산이 이전 기록과 다름"), ("added", "없던 과거 진입이 새로 생김")]:
+        items = diff[kind]
+        if not items:
+            continue
+        why = []
+        if any(c in left for c, _ in items):
+            why.append("상장목록에서 빠진 종목 있음")
+        if n_missing:
+            why.append(f"오늘 일봉을 못 받은 다른 종목 {n_missing}개 때문에 RS·게이트가 달라졌을 수 있음")
+        why.append("가격 데이터 수정이나 규칙·대상 종목 변경 가능성")
+        out.append(f"{acc} 계좌: {what} {len(items)}건 {_name_list(items)}({', '.join(why)})")
+    return out
+
+
+def left_warnings(acc: str, res, p: Panel, dates: list, names: dict, left: dict, last_done: str) -> list[str]:
+    """목록에서 빠졌거나 일봉이 끊긴 종목의 거래를 어떻게 처리했는지 알린다."""
+    out, kept_open, kept_closed, held = [], [], [], []
+    for pos in res.positions:
+        t = pos.trade
+        item = (t.code, names.get(t.code, t.code))
+        if isinstance(t, records.RecordedTrade):
+            (kept_open if t.status == "open" else kept_closed).append(item)
+        elif t.status == "open" and t.code in left:
+            held.append(item)
+        elif t.reason == "delist" and (dates[t.exit_idx] > last_done or t.exit_idx == len(dates) - 1):
+            c, v = p.close[t.code].values, p.volume[t.code].values
+            halted = not v[np.where(~np.isnan(c))[0][-1]] > 0
+            out.append(f"{acc} 보유 종목 상장폐지: {_name_list([item])} 마지막 거래일 종가 {t.exit_px:,.0f}원에 닫은 것으로 기록"
+                       + ("(거래정지 상태로 폐지, 실제 회수액과 다를 수 있음)" if halted else ""))
+    if held:
+        out.append(f"{acc} 보유 종목이 대상 목록에서 빠짐: {_name_list(held)}(새로 사지 않고 기존 거래만 계산)")
+    if kept_open:
+        out.append(f"{acc} 보유 종목의 일봉이 끊김: {_name_list(kept_open)}(마지막 기록으로 유지, 확인 필요)")
+    if kept_closed:
+        out.append(f"{acc} 청산 종목의 일봉이 끊김: {_name_list(kept_closed)}(이전 기록 유지)")
+    return out
 
 
 def write_ledger(ledger: Path, acc: str, view: dict, nav_rows: list, dates):
@@ -149,6 +189,7 @@ def group_status(p, f, fetch_sectors, a_signals, orders, views) -> dict:
         codes = {s["code"] for s in a_signals} | {o["code"] for o in orders}
         for v in views.values():
             codes |= {h["code"] for h in v["holdings"]}
+        codes &= set(p.codes)      # 일봉이 없어 장부 기록으로만 이어 가는 종목은 뺀다
         tags = groups.tag_codes(p, f, sec, board, sorted(codes))
         s = groups.gate_cycle_start(f.gate_open)
         ranked = board[board["rank"].notna() | board["order"].notna()]
@@ -218,10 +259,21 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
             if latest <= last_done:
                 return {"status": "already_done", "as_of": latest}
 
-    r = fetch_many(codes, K.DATA_START)
-    fail_ratio = len(r.failed) / max(1, len(codes))
-    if fail_ratio > 0.02:
-        msg = f"일봉 수집 실패 {len(r.failed)}/{len(codes)}종목 — 오늘은 처리하지 않음"
+    # 장부에 거래가 있거나 전에 대상이던 종목은 목록에서 빠져도 계속 받는다(거래·RS·게이트의 과거가 바뀌지 않게)
+    old = records.read_trades(ledger)
+    left, left_names = records.left_codes(set(codes), old, records.read_universe(ledger), last_done)
+    names.update(left_names)
+    listed = set(lst["Code"].astype(str).str.zfill(6))     # 이름·시장 거름 전. 여기에도 없으면 상장폐지로 본다
+    r = fetch_many(sorted({*codes, *left}), K.DATA_START)
+    no_bars = {c for c in {*codes, *left} if c not in r.frames or len(r.frames[c]) == 0}
+    in_ledger = {t["code"] for rows in old.values() for t in rows}
+    lost = sorted(no_bars & in_ledger & listed)
+    if lost:
+        msg = f"장부에 있는 종목의 일봉을 받지 못함: {_name_list([(c, names[c]) for c in lost])} — 오늘은 처리하지 않음"
+        return {"status": "data_incomplete", "message": msg, "notify": schedule == LAST_SCHEDULE}
+    n_missing = len(no_bars & set(codes))
+    if n_missing / max(1, len(codes)) > 0.02:
+        msg = f"일봉 수집 실패 {n_missing}/{len(codes)}종목 — 오늘은 처리하지 않음"
         return {"status": "data_incomplete", "message": msg, "notify": schedule == LAST_SCHEDULE}
     p = build_panel(collect.to_long(r.frames))
     p = drop_unfinished_today(p, now)
@@ -235,6 +287,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
         return {"status": "already_done", "as_of": as_of}
 
     f = compute(p)
+    records.block_new_signals(f, left)
     a = arrays(p, f)
     dates = list(p.dates)
     n = len(dates)
@@ -244,8 +297,11 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
     code_ix = {c: k for k, c in enumerate(p.codes)}
     views, nav_rows_all, results = {}, {}, {}
     for acc, cl in cands.items():
+        cands[acc] = cl = records.carry_over(acc, cl, old[acc], p, left, set(left) - listed)
         res = replay(cl, start_idx)
         rows = nav_series(res, f.close.values, code_ix, start_idx, n)
+        if any(isinstance(t, records.RecordedTrade) for t in cl):
+            records.keep_past_nav(ledger, acc, rows, dates, last_done)
         results[acc], nav_rows_all[acc] = res, rows
         views[acc] = account_view(acc, res, rows, p, f, names, dates, n, start_idx)
 
@@ -253,9 +309,9 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
     if lst.attrs.get("fallback"):
         warnings.append("종목 목록: " + lst.attrs["fallback"])
     for acc in views:
-        changed = compare_previous(ledger, acc, views[acc]["all_closed"], as_of)
-        if changed:
-            warnings.append(f"{acc} 계좌: 이전 기록과 다른 과거 청산 {changed}건(가격 데이터 수정으로 보임)")
+        diff = records.compare_previous(old[acc], views[acc]["all_closed"], views[acc]["holdings"], last_done, as_of)
+        warnings += difference_warnings(acc, diff, left, len(no_bars))
+        warnings += left_warnings(acc, results[acc], p, dates, names, left, last_done)
         stale = [h["name"] for h in views[acc]["holdings"] if h["stale"]]
         if stale:
             warnings.append(f"{acc} 보유 중 오늘 거래 없는 종목: {', '.join(stale[:5])}(거래정지 가능성)")
@@ -281,7 +337,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
     # A 오늘 신호와 처리 결과
     a_signals = []
     for t in cands["A"]:
-        if t.entry_idx != n - 1:
+        if t.entry_idx != n - 1 or isinstance(t, records.RecordedTrade):
             continue
         if id(t) in taken_ids["A"]:
             skip = ""
@@ -339,6 +395,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
     pd.DataFrame(orders, columns=["name", "code", "close", "pivot", "limit", "gap_to_pivot", "rs"]).round(4).to_csv(
         ledger / "c_orders_next.csv", index=False)
     write_groups(ledger, as_of, group_ctx, a_signals, orders)
+    records.write_universe(ledger, names, left)
     summary = {k: ctx[k] for k in ["as_of", "generated", "gate", "ftd", "warnings", "universe", "coverage"]}
     summary["groups_top"] = [r["sector"] for r in group_ctx.get("board", [])[:groups.TOP]]
     summary["accounts"] = {acc: {k: views[acc][k] for k in ["nav", "total_ret", "mdd", "n_open", "n_closed",

@@ -7,7 +7,7 @@ import json
 from minervini import config as K
 
 REASON = {"stop": "손절", "breakeven": "본전 스톱", "ma50": "50일선 이탈", "time": "120일 경과",
-          "entry_day_stop": "체결일 손절", "data_end": "데이터 끝"}
+          "entry_day_stop": "체결일 손절", "data_end": "데이터 끝", "delist": "상장폐지"}
 
 
 def _pct(x, digits=1, sign=True):
