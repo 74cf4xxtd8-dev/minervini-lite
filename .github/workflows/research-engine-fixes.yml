@@ -1,0 +1,94 @@
+name: research-engine-fixes
+
+# 엔진 수정안 전후 비교(이슈 #30). 이 연구 브랜치에서만 돈다. 운영 배치·기록·알림과 무관하고 Secrets를 쓰지 않는다.
+# 원 가격표는 Actions 캐시에만 둔다. main에는 병합하지 않는다.
+on:
+  push:
+    branches: ["research/engine-fixes"]
+    paths: ["research/engine_fixes/compare.py", "research/engine_fixes/make_engine.sh", "research/engine_fixes/patches/**",
+            "research/engine_fixes/rerun.txt",
+            ".github/workflows/research-engine-fixes.yml"]
+
+permissions: {}
+
+concurrency:
+  group: research-engine-fixes
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/research/engine-fixes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: read}
+    strategy:
+      matrix: {stage: [fetch-bt, fetch-ops]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - name: main의 지금 장부(읽기 전용)
+        run: git fetch -q --depth=1 origin main && mkdir -p /tmp/main && git archive FETCH_HEAD ledger | tar -x -C /tmp/main
+      - id: c
+        uses: actions/cache@v4
+        with:
+          path: efcache
+          key: ${{ matrix.stage == 'fetch-ops' && format('engine-fixes-ops-{0}', github.run_id) || 'engine-fixes-bt-2026-12-21-v2' }}
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: pip install -r requirements.txt && python research/engine_fixes/compare.py ${{ matrix.stage }} --ledger /tmp/main/ledger
+
+  run:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, halt, name, all]
+        job: [listed, with_delisted, ops]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/cache/restore@v4
+        with:
+          path: efcache
+          key: ${{ matrix.job == 'ops' && format('engine-fixes-ops-{0}', github.run_id) || 'engine-fixes-bt-2026-12-21-v2' }}
+          fail-on-cache-miss: true
+      - run: pip install -r requirements.txt
+      - run: bash research/engine_fixes/make_engine.sh ${{ matrix.variant }} /tmp/engine
+      - if: matrix.job == 'ops'
+        run: |
+          (cd /tmp/engine && python -m pytest tests -q)
+          python research/engine_fixes/compare.py ops --engine /tmp/engine --variant ${{ matrix.variant }}
+      - if: matrix.job != 'ops'
+        run: python research/engine_fixes/compare.py bt --engine /tmp/engine --variant ${{ matrix.variant }} --universe ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-${{ matrix.variant }}-${{ matrix.job }}
+          path: efout
+          retention-days: 7
+
+  report:
+    needs: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write          # 이 연구 브랜치에 결과 요약 커밋만
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: {path: efout, merge-multiple: true}
+      - run: python research/engine_fixes/compare.py report
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp efout/results.json efout/results.md research/engine_fixes/
+          git add research/engine_fixes/results.json research/engine_fixes/results.md
+          git diff --cached --quiet && exit 0
+          git commit -m "research: 엔진 수정 전후 비교 결과"
+          git push origin HEAD:${GITHUB_REF_NAME}

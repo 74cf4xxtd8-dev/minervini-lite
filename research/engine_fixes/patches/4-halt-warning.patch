@@ -1,0 +1,43 @@
+diff --git a/minervini/daily.py b/minervini/daily.py
+index e4ef2fc..d02f2d7 100644
+--- a/minervini/daily.py
++++ b/minervini/daily.py
+@@ -81,7 +81,7 @@ def account_view(acc, res, nav_rows, p, f, names, dates, n, start_idx):
+             holdings.append({"name": name, "code": t.code, "entry_date": dates[t.entry_idx], "entry_px": t.entry_px,
+                              "last_px": px, "mark": t.mark(px, n - 1), "half": t.half_idx is not None,
+                              "stop": t.stop, "days": _days_between(t.entry_idx, n - 1), "amount": pos.amount,
+-                             "stale": li < n - 1})
++                             "stale": li < n - 1 or not p.volume.values[n - 1, j] > 0})
+     closed.sort(key=lambda x: x["exit_idx"], reverse=True)
+     navs = [r["nav"] for r in nav_rows]
+     last = nav_rows[-1] if nav_rows else {"nav": K.CAPITAL, "n_open": 0, "exposure": 0.0}
+@@ -257,7 +257,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
+             warnings.append(f"{acc} 계좌: 이전 기록과 다른 과거 청산 {changed}건(가격 데이터 수정으로 보임)")
+         stale = [h["name"] for h in views[acc]["holdings"] if h["stale"]]
+         if stale:
+-            warnings.append(f"{acc} 보유 중 오늘 시세 없는 종목: {', '.join(stale[:5])}(거래정지 가능성)")
++            warnings.append(f"{acc} 보유 중 오늘 거래 없는 종목: {', '.join(stale[:5])}(거래정지 가능성)")
+ 
+     # 오늘 일어난 일
+     events = []
+diff --git a/tests/test_engine.py b/tests/test_engine.py
+index b343c96..6583be6 100644
+--- a/tests/test_engine.py
++++ b/tests/test_engine.py
+@@ -121,6 +121,16 @@ def test_nav_series_and_mdd():
+     assert max_drawdown([100, 120, 90, 130]) == pytest.approx(-0.25)
+ 
+ 
++def test_halted_holding_is_flagged():
++    from types import SimpleNamespace
++    df = lambda x: pd.DataFrame({"X": np.array(x, dtype=float)}, index=["d0", "d1"])
++    for vol, flag in (([9, 0], True), ([9, 9], False)):
++        p = Panel(df([100, 0]), df([100, 0]), df([100, 0]), df([100, 100]), df(vol))
++        res = replay([Trade("A", "X", 0, 0, 100.0, 90, True, stop=92.0)], 0)
++        v = daily.account_view("A", res, [], p, SimpleNamespace(close=p.close), {"X": "종목"}, ["d0", "d1"], 2, 0)
++        assert v["holdings"][0]["stale"] is flag
++
++
+ # ---------- 지표 ----------
+ def synthetic_panel(n=330, breakout=300, codes=("X", "Y")):
+     dates = pd.bdate_range("2025-06-02", periods=n).strftime("%Y-%m-%d")

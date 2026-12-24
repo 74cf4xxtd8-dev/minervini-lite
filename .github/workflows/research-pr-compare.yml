@@ -1,0 +1,57 @@
+name: research-pr-compare
+
+# PR 엔진과 main 엔진으로 운영 배치를 임시 폴더에서 재현해 비교한다. 이 연구 브랜치에서만 돈다.
+# 운영 배치·기록·알림과 무관하고 Secrets를 쓰지 않는다. main에는 병합하지 않는다.
+on:
+  push:
+    branches: ["research/engine-fixes"]
+    paths: ["research/engine_fixes/pr_ops.py", "research/engine_fixes/pr_compare.txt"]
+
+permissions: {}
+
+concurrency:
+  group: research-pr-compare
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/research/engine-fixes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write          # 이 연구 브랜치에 결과 요약 커밋만
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: main·PR 엔진과 장부 꺼내기(읽기 전용)
+        run: |
+          PR=$(tail -n 1 research/engine_fixes/pr_compare.txt | cut -d' ' -f1)
+          git fetch -q --depth=60 origin main:refs/c/main "$PR":refs/c/pr
+          cur=$(git log -1 --format=%H refs/c/main -- ledger/last_date.txt)
+          prev=$(git log -2 --format=%H refs/c/main -- ledger/last_date.txt | tail -1)
+          mkdir -p /tmp/main /tmp/pr /tmp/cur /tmp/prev
+          git archive refs/c/main | tar -x -C /tmp/main
+          git archive refs/c/pr | tar -x -C /tmp/pr
+          git archive "$cur" ledger | tar -x -C /tmp/cur
+          git archive "$prev" ledger | tar -x -C /tmp/prev
+          { echo; echo "- main $(git rev-parse --short refs/c/main), PR $PR $(git rev-parse --short refs/c/pr)"; } > /tmp/refs.txt
+          cat /tmp/cur/ledger/last_date.txt /tmp/prev/ledger/last_date.txt /tmp/refs.txt
+      - run: python research/engine_fixes/compare.py fetch-ops --engine /tmp/main --ledger /tmp/cur/ledger
+      - run: |
+          for n in main pr; do
+            python research/engine_fixes/pr_ops.py run --engine /tmp/$n --name $n --ledger /tmp/cur/ledger --prev /tmp/prev/ledger &
+            p="$p $!"
+          done
+          for i in $p; do wait "$i"; done
+          python research/engine_fixes/pr_ops.py report
+          cat /tmp/refs.txt >> efout/pr_results.md
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp efout/pr_results.md research/engine_fixes/
+          git add research/engine_fixes/pr_results.md
+          git diff --cached --quiet && exit 0
+          git commit -m "research: PR 전후 비교 결과"
+          git push origin HEAD:${GITHUB_REF_NAME}
