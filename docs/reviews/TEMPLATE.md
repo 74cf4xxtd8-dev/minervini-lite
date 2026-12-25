@@ -38,14 +38,14 @@
 | 지표 | 목표 | 이번 달 |
 |---|---|---|
 | 처리 누락일 | 0일 | |
-| 다음 거래일 08:30 뒤에 올라온 날 | 0일 | |
+| 처리 지연(커밋 시각) | 처리일 다음 날 아침 전 | |
 | 멈춘 날(데이터 불완전)과 원인 | 기록 | |
 | 과거 기록 변경 경고와 원인 | 기록 | |
 | 상장목록 대체 사용일 | 기록 | |
 | 하루 C 주문 수(최소~최대) | 기록 | |
 
 ## 6. 백테스트와 비교
-- 누적 청산 A _건, C _건. **30건 미만이면 "표본 부족"만 적고 해석하지 않는다.**
+- 누적 청산 A _건, C _건. 거래 수를 함께 적고, 적으면 방향만 본다(`review_process.md` 1장 5번).
 - 거래당 평균(비용 뒤): A _%, C _% / 참고할 백테스트 값과 출처:
 
 ## 7. 가설 후보
@@ -59,7 +59,8 @@
 4. 결함:
 5. 다음 달 할 일:
 
-<!-- 집계 명령(읽기 전용). 저장소 맨 위에서 돌리고 달만 바꾼다.
+<!-- 집계 명령(읽기 전용). 저장소 맨 위에서 돌리고 달만 바꾼다. '보유'와 '누적 청산'은 장부 시점의 값이라,
+     그달 마지막 거래일의 ledger 커밋을 별도 폴더에 꺼내(git worktree add) 그 안에서 돌린다.
 python - <<'PY'
 import pandas as pd
 M = "2026-12"
@@ -68,11 +69,13 @@ for a in "AC":
     n = pd.read_csv(f"ledger/{a}/nav.csv")
     c = t[(t.status == "closed") & t.exit_date.astype(str).str.startswith(M)]
     m = n[n.date.str.startswith(M)]
+    if m.empty:
+        print(a, M, "거래일 기록 없음"); continue
     before = n[n.date < M].nav
     base = before.iloc[-1] if len(before) else 100_000_000
     print(a, "거래일", len(m), "진입", t.entry_date.str.startswith(M).sum(), "청산", len(c), "보유(지금)", (t.status == "open").sum(),
           "누적 청산", (t.status == "closed").sum(), "평가액 변화 %.2f%%" % (100 * (m.nav.iloc[-1] / base - 1)))
     print(c.groupby("reason").ret.agg(["count", "mean"]))
 PY
-git log --format='%cI %s' -- ledger/last_date.txt    # 처리 날짜와 시각
+git log --format='%cI %s' -- ledger/last_date.txt    # 처리 날짜와 시각. +00:00으로 나오면 9시간을 더한다
 -->
