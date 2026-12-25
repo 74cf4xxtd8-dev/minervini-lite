@@ -47,7 +47,8 @@ class World:
         if self.api_down:
             raise ConnectionError("rate limit")
         if url.endswith("/actions/workflows/daily.yml/runs"):
-            return {"workflow_runs": [{"id": i, "event": r["event"], "created_at": r["created_at"]}
+            return {"workflow_runs": [{"id": i, "event": r["event"], "created_at": r["created_at"],
+                                       "updated_at": r["created_at"]}
                                       for i, r in enumerate(self.runs)][::-1]}
         if m := re.search(r"/actions/runs/(\d+)/jobs$", url):
             return {"jobs": [{"id": 1000 + int(m[1])}]}
@@ -165,6 +166,54 @@ def test_no_telegram_option_and_local_run_stay_silent(w):
     assert not w.batch(f"{DAY1}T20:50", WAKE, fail=(w.held,), args=["--no-telegram"])
     assert not w.batch(f"{DAY1}T20:50", ("", ""), fail=(w.held,))
     assert not w.batch(f"{DAY1}T20:50", ("push", ""), fail=(w.held,), args=["--force"])
+
+
+# ---------- 이미 보냈는지 확인 ----------
+def api(monkeypatch, runs):
+    """runs: 최신 순 [(event, 만든 때, 마지막 갱신, [(제목, 문구)])]. 부른 주소를 돌려준다."""
+    calls = []
+
+    def get(url, **params):
+        calls.append(url)
+        if url.endswith("/runs"):
+            assert params["per_page"] >= 20
+            return {"workflow_runs": [{"id": i, "event": e, "created_at": a, "updated_at": b}
+                                      for i, (e, a, b, _) in enumerate(runs)][:params["per_page"]]}
+        i = int(re.search(r"/(?:runs|check-runs)/(\d+)/", url)[1])
+        if url.endswith("/jobs"):
+            assert params["filter"] == "all"                               # 다시 돌린 실행의 앞 시도도 본다
+            return {"jobs": [{"id": i, "conclusion": "success"}, {"id": 999, "conclusion": "skipped"}]}
+        return [{"title": t, "message": m} for t, m in runs[i][3]]
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setattr(alerts, "_get", get)
+    return calls
+
+
+EVE = ("2026-12-24T11:50:56Z", "2026-12-24T12:04:40Z")                     # 12-24 20:50 KST
+DAWN = ("2026-12-24T19:56:34Z", "2026-12-24T19:57:51Z")                    # 12-25 04:56 KST
+
+
+@pytest.mark.parametrize("notes", [[], [("", "2026-12-24")], [("other", "2026-12-24")], [("stop-alert", "2026-12-23")],
+                                   [("", "Node.js 20 is deprecated.")]])
+def test_other_annotations_do_not_count_as_sent(monkeypatch, notes):
+    api(monkeypatch, [("workflow_dispatch", *EVE, notes)])
+    assert alerts.already_sent("2026-12-24") is False
+
+
+def test_mark_is_found_behind_later_runs_without_extra_calls(monkeypatch):
+    mark = [("", "Node.js 20 is deprecated."), ("stop-alert", "2026-12-24")]
+    calls = api(monkeypatch, [("push", *DAWN, []), ("schedule", *DAWN, []), ("schedule", *DAWN, []), ("workflow_dispatch", *EVE, mark),
+                              ("schedule", "2026-12-23T19:55:09Z", "2026-12-23T19:55:53Z", [])])
+    assert alerts.already_sent("2026-12-24") is True
+    assert alerts.already_sent("2026-12-25") is False
+    assert not [u for u in calls if "/runs/0/" in u or "/runs/4/" in u or "/999/" in u]     # push·다른 날·건너뛴 job은 묻지 않는다
+
+
+@pytest.mark.parametrize("made, done", [("2026-12-24T11:04:30Z", "2026-12-24T11:07:00Z"),      # 20:04:30에 만들어져 20:06에 배치
+                                        ("2026-12-23T11:50:54Z", "2026-12-24T11:58:00Z")])     # 전날 실행을 다시 돌림
+def test_mark_is_found_when_the_run_was_created_before_this_evening(monkeypatch, made, done):
+    api(monkeypatch, [("workflow_dispatch", made, done, [("stop-alert", "2026-12-24")])])
+    assert alerts.already_sent("2026-12-24") is True
 
 
 # ---------- 메시지의 날짜 ----------

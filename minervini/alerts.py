@@ -61,8 +61,9 @@ def already_sent(day: str) -> bool:
     base = f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repo}"
     try:
         for run in _get(f"{base}/actions/workflows/daily.yml/runs", per_page=20)["workflow_runs"]:
-            made = dt.datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
-            if run["event"] == "push" or batch_day(made) != day:
+            # 20:05 직전에 만들어졌거나 다음 날 다시 돌린 실행도 있으므로, 만든 때부터 마지막 갱신까지를 본다
+            first, last = (batch_day(dt.datetime.fromisoformat(run[k].replace("Z", "+00:00"))) for k in ("created_at", "updated_at"))
+            if run["event"] == "push" or not first <= day <= last:
                 continue
             for job in _get(f"{base}/actions/runs/{run['id']}/jobs", filter="all")["jobs"]:
                 if job.get("conclusion") == "skipped":
