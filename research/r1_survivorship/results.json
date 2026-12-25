@@ -1,0 +1,3983 @@
+{
+ "meta": {
+  "run_at_utc": "2026-12-20T21:54:33+00:00",
+  "engine_cost": 0.0045,
+  "data_from_cache": false,
+  "listing_fallback": "",
+  "delisting_source": "fdr.StockListing('KRX-DELISTING')",
+  "delisting_rows": 4240,
+  "delisting_market_values": {
+   "KOSDAQ": 846,
+   "KOSPI": 604,
+   "KONEX": 118
+  },
+  "delisted_after_2016_rows": 1568,
+  "delisted_common": 308,
+  "delisted_also_listed_now": [],
+  "delisted_used": 308,
+  "delisted_by_cat": {
+   "부실·관리종목": 138,
+   "기타": 88,
+   "합병·주식교환": 57,
+   "자진(신청)": 25
+  },
+  "fetch_seconds": 468,
+  "fetch_failed": {},
+  "fetch_empty": [],
+  "delisted_truncated": [],
+  "delist_gap_days": {
+   "n": 308,
+   "median": 1.0,
+   "max": 6,
+   "over10": 0
+  },
+  "fetch_end": "20261221",
+  "n_U0": 2531,
+  "n_D": 308,
+  "n_merger": 57,
+  "rule0_suspended_ohl": {
+   "rows": 229175,
+   "rows_all": 6974825,
+   "open0": 0.6427,
+   "high0": 0.6427,
+   "low0": 0.6427,
+   "open_eq_close": 0.338,
+   "high_eq_close": 0.3435,
+   "low_eq_close": 0.34,
+   "ohlc_all_equal": 0.3364,
+   "sample": {
+    "111610": {
+     "rows": 308,
+     "open0": 308,
+     "low0": 308,
+     "all_eq_close": 0
+    },
+    "139050": {
+     "rows": 516,
+     "open0": 510,
+     "low0": 510,
+     "all_eq_close": 6
+    },
+    "176440": {
+     "rows": 553,
+     "open0": 553,
+     "low0": 553,
+     "all_eq_close": 0
+    },
+    "117930": {
+     "rows": 19,
+     "open0": 19,
+     "low0": 19,
+     "all_eq_close": 0
+    },
+    "290380": {
+     "rows": 556,
+     "open0": 551,
+     "low0": 551,
+     "all_eq_close": 5
+    },
+    "046070": {
+     "rows": 919,
+     "open0": 3,
+     "low0": 3,
+     "all_eq_close": 916
+    }
+   },
+   "traded_open0_share": 0.0
+  },
+  "replica_check": {
+   "A": true,
+   "C": true
+  },
+  "repro_window": [
+   "2015-01-02",
+   "2016-01-04",
+   "2026-12-18"
+  ],
+  "bt_window": [
+   "2014-01-02",
+   "2016-01-04",
+   "2026-12-18"
+  ],
+  "jump_events_U0": 88,
+  "jump_events_U0_after2016": 83,
+  "jump_events_U1": 276,
+  "jump_events_U1_after2016": 269,
+  "jump_event_list_U1": [
+   {
+    "code": "001140",
+    "date": "2026-01-16",
+    "delisted": true,
+    "ret": -0.9592
+   },
+   {
+    "code": "001230",
+    "date": "2023-06-16",
+    "delisted": false,
+    "ret": 0.3002
+   },
+   {
+    "code": "002210",
+    "date": "2025-06-24",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "003060",
+    "date": "2026-05-08",
+    "delisted": false,
+    "ret": 12.8645
+   },
+   {
+    "code": "003560",
+    "date": "2026-01-06",
+    "delisted": true,
+    "ret": -0.9387
+   },
+   {
+    "code": "004740",
+    "date": "2017-06-26",
+    "delisted": true,
+    "ret": -0.8658
+   },
+   {
+    "code": "004890",
+    "date": "2023-07-03",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "005030",
+    "date": "2026-09-29",
+    "delisted": true,
+    "ret": -0.9239
+   },
+   {
+    "code": "005110",
+    "date": "2026-10-02",
+    "delisted": true,
+    "ret": -0.9107
+   },
+   {
+    "code": "005450",
+    "date": "2020-06-19",
+    "delisted": true,
+    "ret": -0.6562
+   },
+   {
+    "code": "005980",
+    "date": "2018-09-19",
+    "delisted": true,
+    "ret": -0.8643
+   },
+   {
+    "code": "006380",
+    "date": "2023-03-23",
+    "delisted": true,
+    "ret": -0.3
+   },
+   {
+    "code": "006380",
+    "date": "2026-09-08",
+    "delisted": true,
+    "ret": -0.9495
+   },
+   {
+    "code": "007460",
+    "date": "2026-05-08",
+    "delisted": false,
+    "ret": 14.4608
+   },
+   {
+    "code": "007610",
+    "date": "2026-04-29",
+    "delisted": false,
+    "ret": 1.1667
+   },
+   {
+    "code": "007630",
+    "date": "2022-02-11",
+    "delisted": true,
+    "ret": -0.8833
+   },
+   {
+    "code": "007700",
+    "date": "2021-05-21",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "008290",
+    "date": "2026-09-10",
+    "delisted": true,
+    "ret": -0.4516
+   },
+   {
+    "code": "008700",
+    "date": "2017-04-04",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "008800",
+    "date": "2021-05-27",
+    "delisted": true,
+    "ret": -0.8972
+   },
+   {
+    "code": "009190",
+    "date": "2023-10-26",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "010600",
+    "date": "2026-01-15",
+    "delisted": true,
+    "ret": -0.956
+   },
+   {
+    "code": "011080",
+    "date": "2022-10-20",
+    "delisted": false,
+    "ret": 0.3003
+   },
+   {
+    "code": "011720",
+    "date": "2016-11-10",
+    "delisted": true,
+    "ret": -0.7105
+   },
+   {
+    "code": "012170",
+    "date": "2025-03-06",
+    "delisted": false,
+    "ret": 7.9783
+   },
+   {
+    "code": "012170",
+    "date": "2026-08-28",
+    "delisted": false,
+    "ret": 3.9532
+   },
+   {
+    "code": "012210",
+    "date": "2025-04-24",
+    "delisted": false,
+    "ret": 0.9344
+   },
+   {
+    "code": "012600",
+    "date": "2025-05-16",
+    "delisted": true,
+    "ret": -0.9205
+   },
+   {
+    "code": "014200",
+    "date": "2025-11-17",
+    "delisted": true,
+    "ret": -0.753
+   },
+   {
+    "code": "015540",
+    "date": "2023-10-27",
+    "delisted": true,
+    "ret": -0.9766
+   },
+   {
+    "code": "016380",
+    "date": "2016-05-25",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "017680",
+    "date": "2019-11-11",
+    "delisted": true,
+    "ret": -0.7877
+   },
+   {
+    "code": "019300",
+    "date": "2016-08-02",
+    "delisted": true,
+    "ret": 1.242
+   },
+   {
+    "code": "019590",
+    "date": "2025-08-28",
+    "delisted": true,
+    "ret": -0.8872
+   },
+   {
+    "code": "023430",
+    "date": "2017-12-11",
+    "delisted": true,
+    "ret": -0.7919
+   },
+   {
+    "code": "023460",
+    "date": "2025-07-03",
+    "delisted": true,
+    "ret": -0.5505
+   },
+   {
+    "code": "024810",
+    "date": "2025-09-01",
+    "delisted": true,
+    "ret": -0.8954
+   },
+   {
+    "code": "026260",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9451
+   },
+   {
+    "code": "027040",
+    "date": "2026-05-28",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "028040",
+    "date": "2021-04-02",
+    "delisted": true,
+    "ret": -0.7849
+   },
+   {
+    "code": "029480",
+    "date": "2023-03-22",
+    "delisted": false,
+    "ret": 0.3475
+   },
+   {
+    "code": "030270",
+    "date": "2020-05-12",
+    "delisted": true,
+    "ret": -0.5501
+   },
+   {
+    "code": "030790",
+    "date": "2024-04-30",
+    "delisted": true,
+    "ret": -0.9159
+   },
+   {
+    "code": "031860",
+    "date": "2024-05-10",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "032040",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.8109
+   },
+   {
+    "code": "032790",
+    "date": "2022-10-26",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "032980",
+    "date": "2026-06-22",
+    "delisted": true,
+    "ret": -0.9685
+   },
+   {
+    "code": "033110",
+    "date": "2021-09-28",
+    "delisted": true,
+    "ret": -0.8725
+   },
+   {
+    "code": "033170",
+    "date": "2026-08-26",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "033180",
+    "date": "2026-01-06",
+    "delisted": true,
+    "ret": -0.9279
+   },
+   {
+    "code": "033430",
+    "date": "2021-08-24",
+    "delisted": true,
+    "ret": -0.6757
+   },
+   {
+    "code": "033600",
+    "date": "2021-08-02",
+    "delisted": true,
+    "ret": -0.6257
+   },
+   {
+    "code": "033790",
+    "date": "2023-03-30",
+    "delisted": false,
+    "ret": 0.5356
+   },
+   {
+    "code": "035480",
+    "date": "2019-12-03",
+    "delisted": true,
+    "ret": -0.9304
+   },
+   {
+    "code": "036180",
+    "date": "2026-03-06",
+    "delisted": true,
+    "ret": -0.9584
+   },
+   {
+    "code": "036220",
+    "date": "2016-04-26",
+    "delisted": false,
+    "ret": -0.6
+   },
+   {
+    "code": "036220",
+    "date": "2024-03-13",
+    "delisted": false,
+    "ret": 7.3857
+   },
+   {
+    "code": "036260",
+    "date": "2021-02-02",
+    "delisted": true,
+    "ret": -0.9041
+   },
+   {
+    "code": "036500",
+    "date": "2017-04-26",
+    "delisted": true,
+    "ret": -0.8156
+   },
+   {
+    "code": "036630",
+    "date": "2025-11-12",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "036830",
+    "date": "2020-08-06",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "037340",
+    "date": "2016-08-30",
+    "delisted": true,
+    "ret": -0.8196
+   },
+   {
+    "code": "038340",
+    "date": "2025-03-19",
+    "delisted": true,
+    "ret": -0.7745
+   },
+   {
+    "code": "038530",
+    "date": "2023-04-20",
+    "delisted": false,
+    "ret": 0.3018
+   },
+   {
+    "code": "038880",
+    "date": "2026-06-26",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "039230",
+    "date": "2021-09-24",
+    "delisted": true,
+    "ret": -0.6796
+   },
+   {
+    "code": "039670",
+    "date": "2022-04-11",
+    "delisted": true,
+    "ret": -0.856
+   },
+   {
+    "code": "039790",
+    "date": "2018-02-27",
+    "delisted": true,
+    "ret": -0.8269
+   },
+   {
+    "code": "041190",
+    "date": "2017-09-22",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "043090",
+    "date": "2026-07-30",
+    "delisted": true,
+    "ret": -0.8
+   },
+   {
+    "code": "043580",
+    "date": "2018-08-01",
+    "delisted": true,
+    "ret": -0.9282
+   },
+   {
+    "code": "043590",
+    "date": "2024-01-19",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "044060",
+    "date": "2025-08-11",
+    "delisted": true,
+    "ret": -0.9303
+   },
+   {
+    "code": "045890",
+    "date": "2021-12-09",
+    "delisted": true,
+    "ret": -0.8292
+   },
+   {
+    "code": "046070",
+    "date": "2026-09-10",
+    "delisted": true,
+    "ret": -0.995
+   },
+   {
+    "code": "047440",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.933
+   },
+   {
+    "code": "047770",
+    "date": "2015-12-24",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "049120",
+    "date": "2016-09-23",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "049120",
+    "date": "2026-05-06",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "050320",
+    "date": "2022-05-20",
+    "delisted": true,
+    "ret": -0.9207
+   },
+   {
+    "code": "050540",
+    "date": "2022-01-24",
+    "delisted": true,
+    "ret": -0.6738
+   },
+   {
+    "code": "050540",
+    "date": "2023-04-27",
+    "delisted": true,
+    "ret": 1.9684
+   },
+   {
+    "code": "051170",
+    "date": "2018-03-06",
+    "delisted": true,
+    "ret": -0.9044
+   },
+   {
+    "code": "051310",
+    "date": "2016-04-05",
+    "delisted": true,
+    "ret": -0.6955
+   },
+   {
+    "code": "052190",
+    "date": "2022-05-18",
+    "delisted": true,
+    "ret": -0.6938
+   },
+   {
+    "code": "052270",
+    "date": "2015-09-17",
+    "delisted": true,
+    "ret": 0.3
+   },
+   {
+    "code": "052270",
+    "date": "2017-04-04",
+    "delisted": true,
+    "ret": -0.6841
+   },
+   {
+    "code": "052290",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9588
+   },
+   {
+    "code": "052670",
+    "date": "2026-02-09",
+    "delisted": true,
+    "ret": 299.4808
+   },
+   {
+    "code": "053110",
+    "date": "2022-08-29",
+    "delisted": true,
+    "ret": -0.9003
+   },
+   {
+    "code": "053590",
+    "date": "2024-09-24",
+    "delisted": true,
+    "ret": -0.9431
+   },
+   {
+    "code": "053660",
+    "date": "2022-04-15",
+    "delisted": true,
+    "ret": -0.8575
+   },
+   {
+    "code": "053810",
+    "date": "2016-09-05",
+    "delisted": true,
+    "ret": -0.7525
+   },
+   {
+    "code": "054220",
+    "date": "2019-01-16",
+    "delisted": false,
+    "ret": 0.3008
+   },
+   {
+    "code": "054340",
+    "date": "2020-05-12",
+    "delisted": true,
+    "ret": -0.5659
+   },
+   {
+    "code": "054630",
+    "date": "2025-12-18",
+    "delisted": true,
+    "ret": -0.7911
+   },
+   {
+    "code": "056000",
+    "date": "2023-03-21",
+    "delisted": true,
+    "ret": -0.9245
+   },
+   {
+    "code": "056730",
+    "date": "2023-03-30",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "057880",
+    "date": "2026-01-13",
+    "delisted": true,
+    "ret": -0.9829
+   },
+   {
+    "code": "058370",
+    "date": "2015-09-14",
+    "delisted": true,
+    "ret": -0.3
+   },
+   {
+    "code": "058370",
+    "date": "2017-04-24",
+    "delisted": true,
+    "ret": -0.6476
+   },
+   {
+    "code": "058420",
+    "date": "2023-04-05",
+    "delisted": true,
+    "ret": -0.8319
+   },
+   {
+    "code": "058450",
+    "date": "2022-05-02",
+    "delisted": false,
+    "ret": 0.3001
+   },
+   {
+    "code": "060240",
+    "date": "2026-07-14",
+    "delisted": true,
+    "ret": -0.8745
+   },
+   {
+    "code": "060300",
+    "date": "2022-10-26",
+    "delisted": true,
+    "ret": -0.924
+   },
+   {
+    "code": "060910",
+    "date": "2017-02-15",
+    "delisted": true,
+    "ret": 4.5435
+   },
+   {
+    "code": "062970",
+    "date": "2025-01-02",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "064510",
+    "date": "2023-01-06",
+    "delisted": true,
+    "ret": -0.7607
+   },
+   {
+    "code": "065160",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9637
+   },
+   {
+    "code": "065160",
+    "date": "2019-04-30",
+    "delisted": true,
+    "ret": 1.8851
+   },
+   {
+    "code": "065270",
+    "date": "2016-04-01",
+    "delisted": true,
+    "ret": -0.4727
+   },
+   {
+    "code": "065350",
+    "date": "2023-08-16",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "065560",
+    "date": "2024-07-18",
+    "delisted": true,
+    "ret": -0.9796
+   },
+   {
+    "code": "065620",
+    "date": "2021-07-29",
+    "delisted": true,
+    "ret": -0.9282
+   },
+   {
+    "code": "065940",
+    "date": "2020-07-22",
+    "delisted": true,
+    "ret": -0.8728
+   },
+   {
+    "code": "066110",
+    "date": "2022-03-28",
+    "delisted": true,
+    "ret": -0.8248
+   },
+   {
+    "code": "067770",
+    "date": "2026-09-29",
+    "delisted": false,
+    "ret": -0.3318
+   },
+   {
+    "code": "068150",
+    "date": "2017-02-23",
+    "delisted": true,
+    "ret": -0.5897
+   },
+   {
+    "code": "069110",
+    "date": "2023-10-11",
+    "delisted": true,
+    "ret": -0.8776
+   },
+   {
+    "code": "071460",
+    "date": "2025-06-09",
+    "delisted": true,
+    "ret": -0.9038
+   },
+   {
+    "code": "071970",
+    "date": "2018-12-27",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "072520",
+    "date": "2025-06-09",
+    "delisted": true,
+    "ret": -0.9203
+   },
+   {
+    "code": "073070",
+    "date": "2021-05-26",
+    "delisted": true,
+    "ret": -0.8531
+   },
+   {
+    "code": "074150",
+    "date": "2016-08-25",
+    "delisted": true,
+    "ret": -0.8192
+   },
+   {
+    "code": "077500",
+    "date": "2023-10-23",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "078130",
+    "date": "2019-05-08",
+    "delisted": false,
+    "ret": 0.3001
+   },
+   {
+    "code": "078130",
+    "date": "2025-07-21",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "078590",
+    "date": "2023-09-21",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "078650",
+    "date": "2023-07-12",
+    "delisted": true,
+    "ret": -0.5269
+   },
+   {
+    "code": "078780",
+    "date": "2016-04-19",
+    "delisted": true,
+    "ret": -0.7567
+   },
+   {
+    "code": "078860",
+    "date": "2023-12-27",
+    "delisted": false,
+    "ret": 18.7086
+   },
+   {
+    "code": "078940",
+    "date": "2025-02-10",
+    "delisted": true,
+    "ret": -0.973
+   },
+   {
+    "code": "079190",
+    "date": "2026-05-04",
+    "delisted": false,
+    "ret": 0.3001
+   },
+   {
+    "code": "079970",
+    "date": "2024-08-21",
+    "delisted": false,
+    "ret": 7.3883
+   },
+   {
+    "code": "080440",
+    "date": "2021-09-02",
+    "delisted": true,
+    "ret": -0.3755
+   },
+   {
+    "code": "081970",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9029
+   },
+   {
+    "code": "082390",
+    "date": "2016-07-14",
+    "delisted": true,
+    "ret": -0.5878
+   },
+   {
+    "code": "082660",
+    "date": "2026-09-10",
+    "delisted": true,
+    "ret": -0.9729
+   },
+   {
+    "code": "083470",
+    "date": "2022-11-09",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "083660",
+    "date": "2026-08-26",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "086200",
+    "date": "2016-04-26",
+    "delisted": true,
+    "ret": -0.7565
+   },
+   {
+    "code": "086250",
+    "date": "2021-08-20",
+    "delisted": true,
+    "ret": -0.6363
+   },
+   {
+    "code": "086830",
+    "date": "2017-04-24",
+    "delisted": true,
+    "ret": -0.7177
+   },
+   {
+    "code": "087220",
+    "date": "2018-04-25",
+    "delisted": true,
+    "ret": -0.8083
+   },
+   {
+    "code": "087730",
+    "date": "2021-09-28",
+    "delisted": true,
+    "ret": -0.8027
+   },
+   {
+    "code": "089530",
+    "date": "2024-08-28",
+    "delisted": true,
+    "ret": -0.92
+   },
+   {
+    "code": "090740",
+    "date": "2022-10-05",
+    "delisted": true,
+    "ret": -0.8622
+   },
+   {
+    "code": "090970",
+    "date": "2017-04-14",
+    "delisted": true,
+    "ret": -0.874
+   },
+   {
+    "code": "090980",
+    "date": "2017-04-14",
+    "delisted": true,
+    "ret": -0.8416
+   },
+   {
+    "code": "090990",
+    "date": "2017-01-17",
+    "delisted": true,
+    "ret": -0.3
+   },
+   {
+    "code": "090990",
+    "date": "2017-04-14",
+    "delisted": true,
+    "ret": -0.75
+   },
+   {
+    "code": "091000",
+    "date": "2017-04-14",
+    "delisted": true,
+    "ret": -0.7843
+   },
+   {
+    "code": "091090",
+    "date": "2025-10-16",
+    "delisted": true,
+    "ret": -0.7866
+   },
+   {
+    "code": "093230",
+    "date": "2025-09-02",
+    "delisted": true,
+    "ret": -0.9641
+   },
+   {
+    "code": "093240",
+    "date": "2026-10-20",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "094190",
+    "date": "2020-05-13",
+    "delisted": true,
+    "ret": -0.8297
+   },
+   {
+    "code": "095300",
+    "date": "2017-09-01",
+    "delisted": true,
+    "ret": -0.7012
+   },
+   {
+    "code": "096040",
+    "date": "2025-09-01",
+    "delisted": true,
+    "ret": -0.9483
+   },
+   {
+    "code": "096610",
+    "date": "2026-08-25",
+    "delisted": true,
+    "ret": -0.9524
+   },
+   {
+    "code": "096640",
+    "date": "2023-07-06",
+    "delisted": true,
+    "ret": -0.8662
+   },
+   {
+    "code": "096690",
+    "date": "2018-01-29",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "099660",
+    "date": "2018-06-28",
+    "delisted": true,
+    "ret": -0.8981
+   },
+   {
+    "code": "099830",
+    "date": "2018-04-24",
+    "delisted": true,
+    "ret": -0.8876
+   },
+   {
+    "code": "101390",
+    "date": "2026-06-22",
+    "delisted": true,
+    "ret": -0.8864
+   },
+   {
+    "code": "101680",
+    "date": "2023-03-28",
+    "delisted": false,
+    "ret": 1.5972
+   },
+   {
+    "code": "101930",
+    "date": "2026-04-30",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "101970",
+    "date": "2015-03-06",
+    "delisted": false,
+    "ret": -0.7956
+   },
+   {
+    "code": "101970",
+    "date": "2025-03-28",
+    "delisted": false,
+    "ret": 23.8193
+   },
+   {
+    "code": "102210",
+    "date": "2021-04-08",
+    "delisted": true,
+    "ret": -0.7164
+   },
+   {
+    "code": "102280",
+    "date": "2025-11-19",
+    "delisted": true,
+    "ret": -0.671
+   },
+   {
+    "code": "103130",
+    "date": "2020-05-21",
+    "delisted": true,
+    "ret": -0.7921
+   },
+   {
+    "code": "103230",
+    "date": "2023-03-28",
+    "delisted": false,
+    "ret": 0.4172
+   },
+   {
+    "code": "106520",
+    "date": "2026-06-22",
+    "delisted": true,
+    "ret": -0.9416
+   },
+   {
+    "code": "110570",
+    "date": "2017-04-06",
+    "delisted": true,
+    "ret": -0.8075
+   },
+   {
+    "code": "110790",
+    "date": "2023-10-20",
+    "delisted": false,
+    "ret": -0.5016
+   },
+   {
+    "code": "111820",
+    "date": "2021-09-16",
+    "delisted": true,
+    "ret": -0.8425
+   },
+   {
+    "code": "111870",
+    "date": "2026-01-05",
+    "delisted": true,
+    "ret": -0.9214
+   },
+   {
+    "code": "112240",
+    "date": "2020-06-19",
+    "delisted": true,
+    "ret": -0.816
+   },
+   {
+    "code": "114120",
+    "date": "2024-02-02",
+    "delisted": true,
+    "ret": -0.8849
+   },
+   {
+    "code": "114570",
+    "date": "2022-02-14",
+    "delisted": true,
+    "ret": -0.6113
+   },
+   {
+    "code": "117930",
+    "date": "2017-01-12",
+    "delisted": true,
+    "ret": 0.3
+   },
+   {
+    "code": "117930",
+    "date": "2017-02-23",
+    "delisted": true,
+    "ret": -0.6026
+   },
+   {
+    "code": "121850",
+    "date": "2026-09-03",
+    "delisted": true,
+    "ret": -0.3472
+   },
+   {
+    "code": "121890",
+    "date": "2023-10-23",
+    "delisted": false,
+    "ret": 1.5995
+   },
+   {
+    "code": "122800",
+    "date": "2020-02-03",
+    "delisted": true,
+    "ret": -0.67
+   },
+   {
+    "code": "123260",
+    "date": "2020-04-01",
+    "delisted": true,
+    "ret": -0.5521
+   },
+   {
+    "code": "126870",
+    "date": "2022-10-17",
+    "delisted": true,
+    "ret": -0.93
+   },
+   {
+    "code": "127160",
+    "date": "2022-09-08",
+    "delisted": true,
+    "ret": -0.8546
+   },
+   {
+    "code": "131100",
+    "date": "2017-08-02",
+    "delisted": false,
+    "ret": 0.3001
+   },
+   {
+    "code": "134780",
+    "date": "2020-06-23",
+    "delisted": true,
+    "ret": -0.5995
+   },
+   {
+    "code": "136510",
+    "date": "2024-07-16",
+    "delisted": true,
+    "ret": -0.9784
+   },
+   {
+    "code": "138360",
+    "date": "2023-01-27",
+    "delisted": false,
+    "ret": -0.529
+   },
+   {
+    "code": "138690",
+    "date": "2023-11-27",
+    "delisted": true,
+    "ret": -0.8784
+   },
+   {
+    "code": "139050",
+    "date": "2023-06-28",
+    "delisted": true,
+    "ret": 14.4225
+   },
+   {
+    "code": "139050",
+    "date": "2026-04-27",
+    "delisted": true,
+    "ret": -0.8592
+   },
+   {
+    "code": "141020",
+    "date": "2023-12-20",
+    "delisted": true,
+    "ret": -0.9191
+   },
+   {
+    "code": "141070",
+    "date": "2021-09-07",
+    "delisted": true,
+    "ret": -0.7483
+   },
+   {
+    "code": "148140",
+    "date": "2024-05-28",
+    "delisted": true,
+    "ret": -0.9308
+   },
+   {
+    "code": "148250",
+    "date": "2015-04-29",
+    "delisted": false,
+    "ret": -0.5692
+   },
+   {
+    "code": "148780",
+    "date": "2026-08-04",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "149940",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9592
+   },
+   {
+    "code": "149940",
+    "date": "2020-07-08",
+    "delisted": true,
+    "ret": 0.6774
+   },
+   {
+    "code": "150840",
+    "date": "2026-01-15",
+    "delisted": true,
+    "ret": -0.9841
+   },
+   {
+    "code": "151910",
+    "date": "2025-11-17",
+    "delisted": true,
+    "ret": -0.8828
+   },
+   {
+    "code": "155960",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9381
+   },
+   {
+    "code": "156100",
+    "date": "2016-11-30",
+    "delisted": false,
+    "ret": -0.3964
+   },
+   {
+    "code": "158310",
+    "date": "2022-10-31",
+    "delisted": true,
+    "ret": -0.8524
+   },
+   {
+    "code": "160600",
+    "date": "2025-02-05",
+    "delisted": true,
+    "ret": -0.8413
+   },
+   {
+    "code": "161570",
+    "date": "2024-06-05",
+    "delisted": true,
+    "ret": -0.582
+   },
+   {
+    "code": "174880",
+    "date": "2026-01-05",
+    "delisted": true,
+    "ret": -0.434
+   },
+   {
+    "code": "176440",
+    "date": "2019-11-21",
+    "delisted": true,
+    "ret": -0.8069
+   },
+   {
+    "code": "176440",
+    "date": "2022-06-16",
+    "delisted": true,
+    "ret": -0.9401
+   },
+   {
+    "code": "178780",
+    "date": "2025-01-15",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "181340",
+    "date": "2024-07-01",
+    "delisted": true,
+    "ret": -0.9298
+   },
+   {
+    "code": "182690",
+    "date": "2022-08-19",
+    "delisted": true,
+    "ret": -0.9167
+   },
+   {
+    "code": "192410",
+    "date": "2018-09-28",
+    "delisted": false,
+    "ret": -0.931
+   },
+   {
+    "code": "194510",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9236
+   },
+   {
+    "code": "194510",
+    "date": "2020-09-07",
+    "delisted": true,
+    "ret": -0.4478
+   },
+   {
+    "code": "194610",
+    "date": "2018-09-28",
+    "delisted": true,
+    "ret": -0.9412
+   },
+   {
+    "code": "194610",
+    "date": "2018-10-10",
+    "delisted": true,
+    "ret": -0.4737
+   },
+   {
+    "code": "195440",
+    "date": "2021-06-01",
+    "delisted": true,
+    "ret": -0.4699
+   },
+   {
+    "code": "196490",
+    "date": "2026-09-23",
+    "delisted": true,
+    "ret": -0.9668
+   },
+   {
+    "code": "197140",
+    "date": "2018-09-07",
+    "delisted": false,
+    "ret": -0.3078
+   },
+   {
+    "code": "197210",
+    "date": "2020-05-04",
+    "delisted": true,
+    "ret": -0.6946
+   },
+   {
+    "code": "198940",
+    "date": "2017-02-10",
+    "delisted": false,
+    "ret": 0.5333
+   },
+   {
+    "code": "198940",
+    "date": "2023-01-19",
+    "delisted": false,
+    "ret": 2.2974
+   },
+   {
+    "code": "203690",
+    "date": "2026-06-29",
+    "delisted": true,
+    "ret": -0.974
+   },
+   {
+    "code": "204630",
+    "date": "2026-03-09",
+    "delisted": true,
+    "ret": -0.7204
+   },
+   {
+    "code": "204990",
+    "date": "2020-07-31",
+    "delisted": true,
+    "ret": -0.8882
+   },
+   {
+    "code": "205470",
+    "date": "2017-07-07",
+    "delisted": false,
+    "ret": 0.301
+   },
+   {
+    "code": "208340",
+    "date": "2026-01-16",
+    "delisted": true,
+    "ret": -0.9252
+   },
+   {
+    "code": "214310",
+    "date": "2024-12-12",
+    "delisted": true,
+    "ret": -0.7386
+   },
+   {
+    "code": "214870",
+    "date": "2025-03-20",
+    "delisted": true,
+    "ret": -0.971
+   },
+   {
+    "code": "215090",
+    "date": "2020-09-07",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "217620",
+    "date": "2026-04-27",
+    "delisted": true,
+    "ret": -0.9619
+   },
+   {
+    "code": "220260",
+    "date": "2017-06-23",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "221610",
+    "date": "2021-12-24",
+    "delisted": true,
+    "ret": -0.8531
+   },
+   {
+    "code": "222160",
+    "date": "2026-06-26",
+    "delisted": true,
+    "ret": -0.9741
+   },
+   {
+    "code": "222810",
+    "date": "2026-03-05",
+    "delisted": true,
+    "ret": -0.9796
+   },
+   {
+    "code": "225220",
+    "date": "2020-07-24",
+    "delisted": false,
+    "ret": -0.5463
+   },
+   {
+    "code": "226340",
+    "date": "2026-08-11",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "226350",
+    "date": "2021-06-02",
+    "delisted": true,
+    "ret": -0.8579
+   },
+   {
+    "code": "226360",
+    "date": "2026-01-05",
+    "delisted": true,
+    "ret": -0.9413
+   },
+   {
+    "code": "226440",
+    "date": "2025-06-10",
+    "delisted": true,
+    "ret": -0.966
+   },
+   {
+    "code": "227100",
+    "date": "2026-06-22",
+    "delisted": true,
+    "ret": -0.9706
+   },
+   {
+    "code": "230980",
+    "date": "2026-05-26",
+    "delisted": true,
+    "ret": -0.9389
+   },
+   {
+    "code": "260970",
+    "date": "2021-02-01",
+    "delisted": false,
+    "ret": -0.9135
+   },
+   {
+    "code": "263540",
+    "date": "2024-10-28",
+    "delisted": true,
+    "ret": -0.979
+   },
+   {
+    "code": "268600",
+    "date": "2025-02-25",
+    "delisted": true,
+    "ret": -0.9786
+   },
+   {
+    "code": "269620",
+    "date": "2026-08-13",
+    "delisted": true,
+    "ret": -0.9696
+   },
+   {
+    "code": "276730",
+    "date": "2026-05-06",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "284620",
+    "date": "2020-02-14",
+    "delisted": false,
+    "ret": 0.3001
+   },
+   {
+    "code": "287410",
+    "date": "2020-12-24",
+    "delisted": true,
+    "ret": 0.3
+   },
+   {
+    "code": "288980",
+    "date": "2026-11-11",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "290380",
+    "date": "2025-08-11",
+    "delisted": true,
+    "ret": -0.7435
+   },
+   {
+    "code": "299910",
+    "date": "2025-02-05",
+    "delisted": true,
+    "ret": -0.9292
+   },
+   {
+    "code": "303030",
+    "date": "2019-04-26",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "304840",
+    "date": "2026-11-20",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "309930",
+    "date": "2026-05-29",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "313760",
+    "date": "2023-09-14",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "323230",
+    "date": "2025-06-10",
+    "delisted": true,
+    "ret": -0.882
+   },
+   {
+    "code": "340440",
+    "date": "2021-08-06",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "344860",
+    "date": "2022-04-29",
+    "delisted": false,
+    "ret": -0.7708
+   },
+   {
+    "code": "353810",
+    "date": "2021-01-07",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "373200",
+    "date": "2024-10-17",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "446840",
+    "date": "2026-07-20",
+    "delisted": false,
+    "ret": -0.3
+   },
+   {
+    "code": "900040",
+    "date": "2020-05-13",
+    "delisted": true,
+    "ret": -0.834
+   },
+   {
+    "code": "900050",
+    "date": "2017-09-18",
+    "delisted": true,
+    "ret": -0.78
+   },
+   {
+    "code": "900080",
+    "date": "2021-06-03",
+    "delisted": true,
+    "ret": -0.7614
+   },
+   {
+    "code": "900090",
+    "date": "2018-12-19",
+    "delisted": true,
+    "ret": -0.9301
+   },
+   {
+    "code": "900100",
+    "date": "2015-09-15",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "900110",
+    "date": "2020-08-27",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "900180",
+    "date": "2018-05-11",
+    "delisted": true,
+    "ret": -0.713
+   },
+   {
+    "code": "900270",
+    "date": "2026-08-25",
+    "delisted": false,
+    "ret": 0.3
+   },
+   {
+    "code": "900280",
+    "date": "2024-12-26",
+    "delisted": true,
+    "ret": -0.8763
+   }
+  ],
+  "elapsed_sec": 657
+ },
+ "results": {
+  "R0": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 10808,
+      "win": 0.45503330866025166,
+      "mean": 0.010524721420931462,
+      "median": -0.08249999999999996,
+      "avg_win": 0.12356077120577497,
+      "avg_loss": -0.08385750147242345,
+      "payoff": 1.4734611577523322,
+      "expectancy": 0.010524721420931443,
+      "gate_n": 5074,
+      "gate_mean": 0.010856686834857776
+     },
+     "pf": {
+      "cagr": 0.09306948556281824,
+      "mdd": -0.15278024261467793,
+      "entries": 1124,
+      "taken_closed": 1124,
+      "taken_win": 0.48131672597864766,
+      "taken_mean": 0.014935261539580873,
+      "big_share": 0.45195729537366547
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6163,
+      "win": 0.46941424630861595,
+      "mean": 0.008829657401803796,
+      "median": -0.08249999999999985,
+      "avg_win": 0.11371945123447715,
+      "avg_loss": -0.08396733757003841,
+      "payoff": 1.3543296063141463,
+      "expectancy": 0.008829657401803796,
+      "gate_n": 3350,
+      "gate_mean": 0.008093957461810993
+     },
+     "pf": {
+      "cagr": 0.0975848016949179,
+      "mdd": -0.13334311905478957,
+      "entries": 731,
+      "taken_closed": 731,
+      "taken_win": 0.5034199726402189,
+      "taken_mean": 0.011273458700638738,
+      "big_share": 0.47606019151846785
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4645,
+      "win": 0.43595263724434874,
+      "mean": 0.012773737470422052,
+      "median": -0.08249999999999996,
+      "avg_win": 0.13762049400921428,
+      "avg_loss": -0.08372041596127805,
+      "payoff": 1.643810442519371,
+      "expectancy": 0.012773737470422042,
+      "gate_n": 1724,
+      "gate_mean": 0.01622509947969927
+     },
+     "pf": {
+      "cagr": 0.09525204025012468,
+      "mdd": -0.1527802426146776,
+      "entries": 394,
+      "taken_closed": 394,
+      "taken_win": 0.43908629441624364,
+      "taken_mean": 0.02147002121171934,
+      "big_share": 0.3477157360406091
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 7874,
+      "win": 0.45173990347980697,
+      "mean": 0.008211148540561637,
+      "median": -0.08249999999999996,
+      "avg_win": 0.12299950194018401,
+      "avg_loss": -0.08636892397332689,
+      "payoff": 1.4241175677743727,
+      "expectancy": 0.008211148540561646,
+      "gate_n": 3170,
+      "gate_mean": 0.010584678200181658
+     },
+     "pf": {
+      "cagr": 0.10092275319284316,
+      "mdd": -0.2006177188052617,
+      "entries": 1014,
+      "taken_closed": 1013,
+      "taken_win": 0.4866732477788746,
+      "taken_mean": 0.016851844892039076,
+      "big_share": 0.4891518737672584
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4446,
+      "win": 0.4617633828160144,
+      "mean": 0.006939408759139906,
+      "median": -0.08249999999999996,
+      "avg_win": 0.11640305477060774,
+      "avg_loss": -0.08697152532424642,
+      "payoff": 1.338404199956652,
+      "expectancy": 0.006939408759139898,
+      "gate_n": 2072,
+      "gate_mean": 0.005778463168320266
+     },
+     "pf": {
+      "cagr": 0.08114477857902624,
+      "mdd": -0.2006177188052617,
+      "entries": 684,
+      "taken_closed": 684,
+      "taken_win": 0.47514619883040937,
+      "taken_mean": 0.012698776553129515,
+      "big_share": 0.44298245614035087
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3428,
+      "win": 0.4387397899649942,
+      "mean": 0.00986055200269729,
+      "median": -0.08249999999999996,
+      "avg_win": 0.13200382776408034,
+      "avg_loss": -0.08561943071306162,
+      "payoff": 1.5417508229699382,
+      "expectancy": 0.009860552002697288,
+      "gate_n": 1098,
+      "gate_mean": 0.019654329881435586
+     },
+     "pf": {
+      "cagr": 0.12462423414052837,
+      "mdd": -0.11568115392507838,
+      "entries": 340,
+      "taken_closed": 339,
+      "taken_win": 0.5014749262536873,
+      "taken_mean": 0.021355546222242002,
+      "big_share": 0.5235294117647059
+     }
+    }
+   }
+  },
+  "E0": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 10808,
+      "win": 0.45494078460399706,
+      "mean": 0.00852472142093146,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12158553232564039,
+      "avg_loss": -0.08584295931552309,
+      "payoff": 1.4163716313500148,
+      "expectancy": 0.008524721420931462,
+      "gate_n": 5074,
+      "gate_mean": 0.008856686834857777
+     },
+     "pf": {
+      "cagr": 0.0728445461541527,
+      "mdd": -0.15571534860978775,
+      "entries": 1173,
+      "taken_closed": 1173,
+      "taken_win": 0.4799658994032396,
+      "taken_mean": 0.012223149907412396,
+      "big_share": 0.41091219096334186
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6163,
+      "win": 0.46941424630861595,
+      "mean": 0.006829657401803795,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11171945123447714,
+      "avg_loss": -0.08596733757003841,
+      "payoff": 1.2995569525863033,
+      "expectancy": 0.006829657401803801,
+      "gate_n": 3350,
+      "gate_mean": 0.006093957461810991
+     },
+     "pf": {
+      "cagr": 0.06719347077505344,
+      "mdd": -0.13539071400439373,
+      "entries": 778,
+      "taken_closed": 778,
+      "taken_win": 0.5012853470437018,
+      "taken_mean": 0.008705479294553915,
+      "big_share": 0.41516709511568123
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4645,
+      "win": 0.4357373519913886,
+      "mean": 0.010773737470422049,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13568759388529214,
+      "avg_loss": -0.08568778308802782,
+      "payoff": 1.5835115461663778,
+      "expectancy": 0.010773737470422026,
+      "gate_n": 1724,
+      "gate_mean": 0.014225099479699264
+     },
+     "pf": {
+      "cagr": 0.0871540373841202,
+      "mdd": -0.15571534860978786,
+      "entries": 395,
+      "taken_closed": 395,
+      "taken_win": 0.4379746835443038,
+      "taken_mean": 0.019151625190460226,
+      "big_share": 0.34430379746835443
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 7874,
+      "win": 0.45173990347980697,
+      "mean": 0.006211148540561636,
+      "median": -0.08449999999999996,
+      "avg_win": 0.120999501940184,
+      "avg_loss": -0.08836892397332688,
+      "payoff": 1.3692539922372062,
+      "expectancy": 0.006211148540561644,
+      "gate_n": 3170,
+      "gate_mean": 0.00858467820018166
+     },
+     "pf": {
+      "cagr": 0.08061715366436562,
+      "mdd": -0.17739756548953833,
+      "entries": 1022,
+      "taken_closed": 1021,
+      "taken_win": 0.48677766895200786,
+      "taken_mean": 0.014885965543272197,
+      "big_share": 0.46966731898238745
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4446,
+      "win": 0.4617633828160144,
+      "mean": 0.004939408759139905,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11440305477060775,
+      "avg_loss": -0.0889715253242464,
+      "payoff": 1.2858389732409228,
+      "expectancy": 0.004939408759139917,
+      "gate_n": 2072,
+      "gate_mean": 0.0037784631683202637
+     },
+     "pf": {
+      "cagr": 0.05084393428355716,
+      "mdd": -0.17739756548953833,
+      "entries": 692,
+      "taken_closed": 692,
+      "taken_win": 0.4754335260115607,
+      "taken_mean": 0.010797131656627053,
+      "big_share": 0.4161849710982659
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3428,
+      "win": 0.4387397899649942,
+      "mean": 0.007860552002697288,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13000382776408034,
+      "avg_loss": -0.08761943071306161,
+      "payoff": 1.4837328513331736,
+      "expectancy": 0.007860552002697294,
+      "gate_n": 1098,
+      "gate_mean": 0.017654329881435584
+     },
+     "pf": {
+      "cagr": 0.11695187135313967,
+      "mdd": -0.11761687508039465,
+      "entries": 340,
+      "taken_closed": 339,
+      "taken_win": 0.5014749262536873,
+      "taken_mean": 0.019355546222242007,
+      "big_share": 0.5176470588235295
+     }
+    }
+   }
+  },
+  "M0": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 10782,
+      "win": 0.4554813578185865,
+      "mean": 0.010989111594979353,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1267456138419133,
+      "avg_loss": -0.08583939846032515,
+      "payoff": 1.4765435932137263,
+      "expectancy": 0.01098911159497934,
+      "gate_n": 5066,
+      "gate_mean": 0.010366570818845271
+     },
+     "pf": {
+      "cagr": 0.08659746529939061,
+      "mdd": -0.14628670703152546,
+      "entries": 1125,
+      "taken_closed": 1125,
+      "taken_win": 0.4862222222222222,
+      "taken_mean": 0.014941587557837368,
+      "big_share": 0.44
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6150,
+      "win": 0.47024390243902436,
+      "mean": 0.008940150623140847,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11582356471196112,
+      "avg_loss": -0.08593610276693536,
+      "payoff": 1.3477870299294654,
+      "expectancy": 0.008940150623140831,
+      "gate_n": 3345,
+      "gate_mean": 0.008148329478178213
+     },
+     "pf": {
+      "cagr": 0.08902427013467062,
+      "mdd": -0.136095755928908,
+      "entries": 725,
+      "taken_closed": 725,
+      "taken_win": 0.5144827586206897,
+      "taken_mean": 0.014383041898191017,
+      "big_share": 0.4675862068965517
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4632,
+      "win": 0.43588082901554404,
+      "mean": 0.013709558481163895,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14239027262538123,
+      "avg_loss": -0.08571882340064813,
+      "payoff": 1.6611319075140807,
+      "expectancy": 0.01370955848116389,
+      "gate_n": 1721,
+      "gate_mean": 0.014678027695388736
+     },
+     "pf": {
+      "cagr": 0.08615718600859346,
+      "mdd": -0.14628670703152546,
+      "entries": 401,
+      "taken_closed": 401,
+      "taken_win": 0.4339152119700748,
+      "taken_mean": 0.015691853674498716,
+      "big_share": 0.341645885286783
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 7864,
+      "win": 0.452822990844354,
+      "mean": 0.007937270635759885,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12429353032346614,
+      "avg_loss": -0.08835476765099864,
+      "payoff": 1.4067552168143955,
+      "expectancy": 0.007937270635759879,
+      "gate_n": 3167,
+      "gate_mean": 0.009737488334424194
+     },
+     "pf": {
+      "cagr": 0.09100109508763654,
+      "mdd": -0.215288850335836,
+      "entries": 1037,
+      "taken_closed": 1036,
+      "taken_win": 0.47586872586872586,
+      "taken_mean": 0.014204863876342731,
+      "big_share": 0.46190935390549664
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4442,
+      "win": 0.4635299414678073,
+      "mean": 0.0059273641377183646,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11578106440051804,
+      "avg_loss": -0.08899028959333682,
+      "payoff": 1.3010527882267637,
+      "expectancy": 0.005927364137718376,
+      "gate_n": 2071,
+      "gate_mean": 0.005448889465621635
+     },
+     "pf": {
+      "cagr": 0.07345209772704009,
+      "mdd": -0.215288850335836,
+      "entries": 703,
+      "taken_closed": 703,
+      "taken_win": 0.4623044096728307,
+      "taken_mean": 0.010422878040677203,
+      "big_share": 0.40256045519203415
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3422,
+      "win": 0.43892460549386325,
+      "mean": 0.010546272583246863,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13596274958801352,
+      "avg_loss": -0.08756599224027374,
+      "payoff": 1.5526889618853759,
+      "expectancy": 0.010546272583246856,
+      "gate_n": 1096,
+      "gate_mean": 0.017841218496185234
+     },
+     "pf": {
+      "cagr": 0.11173717207244183,
+      "mdd": -0.12348818044830323,
+      "entries": 344,
+      "taken_closed": 343,
+      "taken_win": 0.4956268221574344,
+      "taken_mean": 0.018144402826064256,
+      "big_share": 0.5232558139534884
+     }
+    }
+   },
+   "_reasons": {
+    "A": {
+     "stop": 5853,
+     "breakeven": 3127,
+     "ma50": 1720,
+     "time": 81,
+     "time_resume": 1
+    },
+    "C": {
+     "stop": 3939,
+     "breakeven": 2096,
+     "ma50": 1426,
+     "entry_day_stop": 347,
+     "time": 55,
+     "time_halted": 1
+    }
+   }
+  },
+  "J0_off": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 10808,
+      "win": 0.45568097705403404,
+      "mean": 0.011079136045013182,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12687148190891306,
+      "avg_loss": -0.0858573425168952,
+      "payoff": 1.4777010118144178,
+      "expectancy": 0.01107913604501317,
+      "gate_n": 5074,
+      "gate_mean": 0.010397333385148328
+     },
+     "pf": {
+      "cagr": 0.08696231466367998,
+      "mdd": -0.1462867070315258,
+      "entries": 1126,
+      "taken_closed": 1126,
+      "taken_win": 0.4866785079928952,
+      "taken_mean": 0.01505743581673706,
+      "big_share": 0.43960923623445824
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6163,
+      "win": 0.47071231543079667,
+      "mean": 0.00898214865110541,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11575196229498914,
+      "avg_loss": -0.08597163104874338,
+      "payoff": 1.346397188037077,
+      "expectancy": 0.008982148651105394,
+      "gate_n": 3350,
+      "gate_mean": 0.00821453251715779
+     },
+     "pf": {
+      "cagr": 0.089690986709136,
+      "mdd": -0.1346802800847966,
+      "entries": 726,
+      "taken_closed": 726,
+      "taken_win": 0.5151515151515151,
+      "taken_mean": 0.014563487745547355,
+      "big_share": 0.4669421487603306
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4645,
+      "win": 0.4357373519913886,
+      "mean": 0.013861425239556477,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14280909376661727,
+      "avg_loss": -0.08571510322239358,
+      "payoff": 1.6660902034509544,
+      "expectancy": 0.013861425239556455,
+      "gate_n": 1724,
+      "gate_mean": 0.014638854793366598
+     },
+     "pf": {
+      "cagr": 0.08615718600859346,
+      "mdd": -0.14628670703152546,
+      "entries": 401,
+      "taken_closed": 401,
+      "taken_win": 0.4339152119700748,
+      "taken_mean": 0.015691853674498716,
+      "big_share": 0.341645885286783
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 7868,
+      "win": 0.4527198779867819,
+      "mean": 0.00785836292209271,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12419736741855426,
+      "avg_loss": -0.08837933657080002,
+      "payoff": 1.4052760773901114,
+      "expectancy": 0.007858362922092715,
+      "gate_n": 3166,
+      "gate_mean": 0.009601749408407093
+     },
+     "pf": {
+      "cagr": 0.09100109508763654,
+      "mdd": -0.215288850335836,
+      "entries": 1037,
+      "taken_closed": 1036,
+      "taken_win": 0.47586872586872586,
+      "taken_mean": 0.014204863876342731,
+      "big_share": 0.46190935390549664
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4443,
+      "win": 0.46365068647310376,
+      "mean": 0.005876910367493205,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11561891886587086,
+      "avg_loss": -0.08899028959333682,
+      "payoff": 1.299230729489927,
+      "expectancy": 0.0058769103674932155,
+      "gate_n": 2070,
+      "gate_mean": 0.0052392092537187586
+     },
+     "pf": {
+      "cagr": 0.07345209772704009,
+      "mdd": -0.215288850335836,
+      "entries": 703,
+      "taken_closed": 703,
+      "taken_win": 0.4623044096728307,
+      "taken_mean": 0.010422878040677203,
+      "big_share": 0.40256045519203415
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3425,
+      "win": 0.4385401459854015,
+      "mean": 0.010428755243285586,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13596274958801352,
+      "avg_loss": -0.08762223773944006,
+      "payoff": 1.5516922769345651,
+      "expectancy": 0.010428755243285577,
+      "gate_n": 1096,
+      "gate_mean": 0.017841218496185234
+     },
+     "pf": {
+      "cagr": 0.11173717207244183,
+      "mdd": -0.12348818044830323,
+      "entries": 344,
+      "taken_closed": 343,
+      "taken_win": 0.4956268221574344,
+      "taken_mean": 0.018144402826064256,
+      "big_share": 0.5232558139534884
+     }
+    }
+   }
+  },
+  "J0_20": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 10789,
+      "win": 0.45527852442302347,
+      "mean": 0.010928608367966806,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12673055816549028,
+      "avg_loss": -0.08585872826729528,
+      "payoff": 1.476035817476272,
+      "expectancy": 0.010928608367966816,
+      "gate_n": 5067,
+      "gate_mean": 0.010347848385291127
+     },
+     "pf": {
+      "cagr": 0.08659746529939061,
+      "mdd": -0.14628670703152546,
+      "entries": 1125,
+      "taken_closed": 1125,
+      "taken_win": 0.4862222222222222,
+      "taken_mean": 0.014941587557837368,
+      "big_share": 0.44
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6154,
+      "win": 0.470100747481313,
+      "mean": 0.008881959830556176,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11580177714422521,
+      "avg_loss": -0.08597208233088037,
+      "payoff": 1.3469695510984534,
+      "expectancy": 0.008881959830556167,
+      "gate_n": 3346,
+      "gate_mean": 0.008120640198597167
+     },
+     "pf": {
+      "cagr": 0.08902427013467062,
+      "mdd": -0.136095755928908,
+      "entries": 725,
+      "taken_closed": 725,
+      "taken_win": 0.5144827586206897,
+      "taken_mean": 0.014383041898191017,
+      "big_share": 0.4675862068965517
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4635,
+      "win": 0.4355987055016181,
+      "mean": 0.013645992423894531,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14239027262538123,
+      "avg_loss": -0.0857174256673905,
+      "payoff": 1.6611589944137903,
+      "expectancy": 0.013645992423894533,
+      "gate_n": 1721,
+      "gate_mean": 0.014678027695388736
+     },
+     "pf": {
+      "cagr": 0.08615718600859346,
+      "mdd": -0.14628670703152546,
+      "entries": 401,
+      "taken_closed": 401,
+      "taken_win": 0.4339152119700748,
+      "taken_mean": 0.015691853674498716,
+      "big_share": 0.341645885286783
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 7868,
+      "win": 0.4527198779867819,
+      "mean": 0.007868139622260871,
+      "median": -0.08449999999999996,
+      "avg_win": 0.124218962892143,
+      "avg_loss": -0.08837933657080002,
+      "payoff": 1.4055204271943378,
+      "expectancy": 0.007868139622260871,
+      "gate_n": 3166,
+      "gate_mean": 0.009626046021459231
+     },
+     "pf": {
+      "cagr": 0.09100109508763654,
+      "mdd": -0.215288850335836,
+      "entries": 1037,
+      "taken_closed": 1036,
+      "taken_win": 0.47586872586872586,
+      "taken_mean": 0.014204863876342731,
+      "big_share": 0.46190935390549664
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4443,
+      "win": 0.46365068647310376,
+      "mean": 0.005894223686629617,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11565626016534808,
+      "avg_loss": -0.08899028959333682,
+      "payoff": 1.2996503404345352,
+      "expectancy": 0.005894223686629625,
+      "gate_n": 2070,
+      "gate_mean": 0.005276370160444883
+     },
+     "pf": {
+      "cagr": 0.07345209772704009,
+      "mdd": -0.215288850335836,
+      "entries": 703,
+      "taken_closed": 703,
+      "taken_win": 0.4623044096728307,
+      "taken_mean": 0.010422878040677203,
+      "big_share": 0.40256045519203415
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3425,
+      "win": 0.4385401459854015,
+      "mean": 0.010428755243285586,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13596274958801352,
+      "avg_loss": -0.08762223773944006,
+      "payoff": 1.5516922769345651,
+      "expectancy": 0.010428755243285577,
+      "gate_n": 1096,
+      "gate_mean": 0.017841218496185234
+     },
+     "pf": {
+      "cagr": 0.11173717207244183,
+      "mdd": -0.12348818044830323,
+      "entries": 344,
+      "taken_closed": 343,
+      "taken_win": 0.4956268221574344,
+      "taken_mean": 0.018144402826064256,
+      "big_share": 0.5232558139534884
+     }
+    }
+   }
+  },
+  "J0_120": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 10776,
+      "win": 0.455456570155902,
+      "mean": 0.011007265564678537,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12678916250563085,
+      "avg_loss": -0.08583280774585214,
+      "payoff": 1.4771643365209375,
+      "expectancy": 0.011007265564678535,
+      "gate_n": 5062,
+      "gate_mean": 0.010366997288853947
+     },
+     "pf": {
+      "cagr": 0.08628483212055849,
+      "mdd": -0.1462867070315259,
+      "entries": 1125,
+      "taken_closed": 1125,
+      "taken_win": 0.48533333333333334,
+      "taken_mean": 0.014817143113392923,
+      "big_share": 0.44
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6148,
+      "win": 0.4702342225113858,
+      "mean": 0.008954720045579824,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11584443069767955,
+      "avg_loss": -0.08592343577119031,
+      "payoff": 1.3482285671882035,
+      "expectancy": 0.008954720045579817,
+      "gate_n": 3343,
+      "gate_mean": 0.008174649899017249
+     },
+     "pf": {
+      "cagr": 0.08902427013467062,
+      "mdd": -0.136095755928908,
+      "entries": 725,
+      "taken_closed": 725,
+      "taken_win": 0.5144827586206897,
+      "taken_mean": 0.014383041898191017,
+      "big_share": 0.4675862068965517
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4628,
+      "win": 0.4358254105445117,
+      "mean": 0.013733940122029203,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14247643055559975,
+      "avg_loss": -0.08571975700723614,
+      "payoff": 1.6621189271870245,
+      "expectancy": 0.0137339401220292,
+      "gate_n": 1719,
+      "gate_mean": 0.014630532672346727
+     },
+     "pf": {
+      "cagr": 0.08546510766431359,
+      "mdd": -0.14628670703152558,
+      "entries": 401,
+      "taken_closed": 401,
+      "taken_win": 0.4314214463840399,
+      "taken_mean": 0.015342726492453829,
+      "big_share": 0.341645885286783
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 7861,
+      "win": 0.452868591782216,
+      "mean": 0.007966635271082717,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12429685377992877,
+      "avg_loss": -0.08832157163231,
+      "payoff": 1.4073215804785137,
+      "expectancy": 0.007966635271082698,
+      "gate_n": 3166,
+      "gate_mean": 0.00978812503468476
+     },
+     "pf": {
+      "cagr": 0.09124175103319265,
+      "mdd": -0.21507015417050257,
+      "entries": 1037,
+      "taken_closed": 1036,
+      "taken_win": 0.47586872586872586,
+      "taken_mean": 0.014236686043181313,
+      "big_share": 0.46190935390549664
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4440,
+      "win": 0.4637387387387387,
+      "mean": 0.006001990340411469,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11578106440051804,
+      "avg_loss": -0.08893085866830731,
+      "payoff": 1.3019222588680508,
+      "expectancy": 0.0060019903404114686,
+      "gate_n": 2070,
+      "gate_mean": 0.005524264921735718
+     },
+     "pf": {
+      "cagr": 0.0738838078984092,
+      "mdd": -0.21507015417050257,
+      "entries": 703,
+      "taken_closed": 703,
+      "taken_win": 0.4623044096728307,
+      "taken_mean": 0.010469773865491954,
+      "big_share": 0.40256045519203415
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3421,
+      "win": 0.4387605963168664,
+      "mean": 0.010516481366429206,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1359784062997201,
+      "avg_loss": -0.08756599224027374,
+      "payoff": 1.5528677608837773,
+      "expectancy": 0.0105164813664292,
+      "gate_n": 1096,
+      "gate_mean": 0.017841218496185234
+     },
+     "pf": {
+      "cagr": 0.11173717207244183,
+      "mdd": -0.12348818044830323,
+      "entries": 344,
+      "taken_closed": 343,
+      "taken_win": 0.4956268221574344,
+      "taken_mean": 0.018144402826064256,
+      "big_share": 0.5232558139534884
+     }
+    }
+   }
+  },
+  "E1": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11431,
+      "win": 0.45499081445192896,
+      "mean": 0.008108880870539407,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12068739856264761,
+      "avg_loss": -0.08587520749489475,
+      "payoff": 1.4053811581162403,
+      "expectancy": 0.00810888087053941,
+      "gate_n": 5501,
+      "gate_mean": 0.009026667591544513
+     },
+     "pf": {
+      "cagr": 0.06754044618435118,
+      "mdd": -0.250417127837096,
+      "entries": 1290,
+      "taken_closed": 1290,
+      "taken_win": 0.4666666666666667,
+      "taken_mean": 0.008242753789837503,
+      "big_share": 0.41007751937984493
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6690,
+      "win": 0.46846038863976086,
+      "mean": 0.006422179706888283,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11132594453625866,
+      "avg_loss": -0.08603237568547581,
+      "payoff": 1.2940005858172876,
+      "expectancy": 0.006422179706888298,
+      "gate_n": 3634,
+      "gate_mean": 0.005952342195167408
+     },
+     "pf": {
+      "cagr": 0.013590928496677757,
+      "mdd": -0.250417127837096,
+      "entries": 838,
+      "taken_closed": 838,
+      "taken_win": 0.4821002386634845,
+      "taken_mean": 0.0011722233557213504,
+      "big_share": 0.37828162291169454
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4741,
+      "win": 0.435983969626661,
+      "mean": 0.010488975952763836,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1348813012809365,
+      "avg_loss": -0.0856661984875252,
+      "payoff": 1.5744985030540144,
+      "expectancy": 0.010488975952763838,
+      "gate_n": 1867,
+      "gate_mean": 0.015010651785671134
+     },
+     "pf": {
+      "cagr": 0.1401760830418095,
+      "mdd": -0.1462150351126119,
+      "entries": 452,
+      "taken_closed": 452,
+      "taken_win": 0.43805309734513276,
+      "taken_mean": 0.02135139207255727,
+      "big_share": 0.4446902654867257
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8162,
+      "win": 0.4539328595932369,
+      "mean": 0.006132307186466371,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12004242543339685,
+      "avg_loss": -0.08855851356849825,
+      "payoff": 1.3555153603673171,
+      "expectancy": 0.006132307186466381,
+      "gate_n": 3351,
+      "gate_mean": 0.009610039720034021
+     },
+     "pf": {
+      "cagr": 0.0662950737809942,
+      "mdd": -0.17837274281675775,
+      "entries": 1140,
+      "taken_closed": 1139,
+      "taken_win": 0.4749780509218613,
+      "taken_mean": 0.013027879651688227,
+      "big_share": 0.4280701754385965
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4686,
+      "win": 0.46500213401621854,
+      "mean": 0.005039430190035119,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11356563431379069,
+      "avg_loss": -0.08928789281980269,
+      "payoff": 1.271904070387061,
+      "expectancy": 0.005039430190035117,
+      "gate_n": 2166,
+      "gate_mean": 0.005603784996175164
+     },
+     "pf": {
+      "cagr": 0.03304167041625705,
+      "mdd": -0.17837274281675775,
+      "entries": 742,
+      "taken_closed": 742,
+      "taken_win": 0.4784366576819407,
+      "taken_mean": 0.009409420139880493,
+      "big_share": 0.37601078167115903
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3476,
+      "win": 0.4390103567318757,
+      "mean": 0.007605616048743947,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1292907398826903,
+      "avg_loss": -0.08762079367976998,
+      "payoff": 1.475571430626531,
+      "expectancy": 0.007605616048743942,
+      "gate_n": 1185,
+      "gate_mean": 0.01693286481022667
+     },
+     "pf": {
+      "cagr": 0.09340476526997699,
+      "mdd": -0.15699634396221984,
+      "entries": 411,
+      "taken_closed": 410,
+      "taken_win": 0.47073170731707314,
+      "taken_mean": 0.019262277369539685,
+      "big_share": 0.43552311435523117
+     }
+    }
+   }
+  },
+  "delist": {
+   "A": {
+    "all": 11399,
+    "on_delisted": 617,
+    "on_delisted_stats": {
+     "n": 617,
+     "win": 0.46353322528363045,
+     "mean": 0.009913559852105748,
+     "median": -0.08449999999999996,
+     "avg_win": 0.12027739315467402,
+     "avg_loss": -0.08544612692896533,
+     "payoff": 1.4076400824424173,
+     "expectancy": 0.009913559852105736,
+     "gate_n": 284,
+     "gate_mean": 0.013012839701865253
+    },
+    "held_into_delist": 8,
+    "reasons_on_delisted": {
+     "stop": 327,
+     "breakeven": 176,
+     "ma50": 102,
+     "delist": 8,
+     "time": 4
+    },
+    "held_dist": {
+     "mean": 0.06263552248226228,
+     "median": 0.0029674206586554662,
+     "p10": -0.011313880126182969,
+     "p25": -0.0009057507987221226,
+     "p75": 0.07279177362990441,
+     "p90": 0.22908361139892147,
+     "min": -0.027212933753943232,
+     "max": 0.2958751233958539,
+     "win": 0.75
+    },
+    "by_cat": {
+     "기타": {
+      "stocks": 88,
+      "stocks_traded": 65,
+      "trades": 184,
+      "mean": 0.004470611620647677,
+      "held": 2,
+      "held_mean": 0.10112399293102553,
+      "held_median": 0.10112399293102553
+     },
+     "부실·관리종목": {
+      "stocks": 138,
+      "stocks_traded": 84,
+      "trades": 215,
+      "mean": 0.029619062166587353,
+      "held": 1,
+      "held_mean": 0.2958751233958539,
+      "held_median": 0.2958751233958539
+     },
+     "자진(신청)": {
+      "stocks": 25,
+      "stocks_traded": 12,
+      "trades": 49,
+      "mean": 0.0036553752269100205,
+      "held": 0,
+      "held_mean": null,
+      "held_median": null
+     },
+     "합병·주식교환": {
+      "stocks": 57,
+      "stocks_traded": 46,
+      "trades": 169,
+      "mean": -0.007415016931271009,
+      "held": 5,
+      "held_mean": 0.0005922141200386628,
+      "held_median": 0.0002923322683705031
+     }
+    },
+    "portfolio_taken_on_delisted": 68,
+    "portfolio_taken_held_into_delist": 2,
+    "portfolio_pnl_on_delisted_pct_capital": 0.19313188544050902,
+    "portfolio_pnl_delist_exits_pct_capital": 0.0018439550886801834,
+    "missing50": {
+     "extra_trades": 77.89855072463769,
+     "upper": 0.010930894608808259,
+     "lower_bad_mean": 0.011057739083560392,
+     "lower_bad_held_mean": 0.012864931261807946
+    }
+   },
+   "C": {
+    "all": 8149,
+    "on_delisted": 432,
+    "on_delisted_stats": {
+     "n": 432,
+     "win": 0.5300925925925926,
+     "mean": 0.014185301617026162,
+     "median": 0.04401447171304013,
+     "avg_win": 0.10712553539434742,
+     "avg_loss": -0.09065860742241506,
+     "payoff": 1.1816366745543123,
+     "expectancy": 0.014185301617026157,
+     "gate_n": 178,
+     "gate_mean": 0.016686426480622258
+    },
+    "held_into_delist": 6,
+    "reasons_on_delisted": {
+     "stop": 173,
+     "breakeven": 148,
+     "ma50": 75,
+     "entry_day_stop": 26,
+     "delist": 6,
+     "time": 4
+    },
+    "held_dist": {
+     "mean": 0.03296821497171987,
+     "median": -0.011781486956283723,
+     "p10": -0.049164100302082514,
+     "p25": -0.02390689453053454,
+     "p75": 0.07564187880659007,
+     "p90": 0.15985023217352584,
+     "min": -0.07206756756756755,
+     "max": 0.21660552763819102,
+     "win": 0.3333333333333333
+    },
+    "by_cat": {
+     "기타": {
+      "stocks": 88,
+      "stocks_traded": 53,
+      "trades": 140,
+      "mean": 0.017948771976657757,
+      "held": 2,
+      "held_mean": 0.09987992431292264,
+      "held_median": 0.09987992431292264
+     },
+     "부실·관리종목": {
+      "stocks": 138,
+      "stocks_traded": 60,
+      "trades": 136,
+      "mean": 0.018023775512850143,
+      "held": 1,
+      "held_mean": -0.006717294900221711,
+      "held_median": -0.006717294900221711
+     },
+     "자진(신청)": {
+      "stocks": 25,
+      "stocks_traded": 10,
+      "trades": 38,
+      "mean": 0.022468283027058663,
+      "held": 0,
+      "held_mean": null,
+      "held_median": null
+     },
+     "합병·주식교환": {
+      "stocks": 57,
+      "stocks_traded": 39,
+      "trades": 118,
+      "mean": 0.0026287626868420903,
+      "held": 3,
+      "held_mean": 0.0015889120348985448,
+      "held_median": -0.026260633036597477
+     }
+    },
+    "portfolio_taken_on_delisted": 67,
+    "portfolio_taken_held_into_delist": 0,
+    "portfolio_pnl_on_delisted_pct_capital": 0.16423913057893544,
+    "portfolio_pnl_delist_exits_pct_capital": 0.0,
+    "missing50": {
+     "extra_trades": 49.275362318840585,
+     "upper": 0.008092489159883675,
+     "lower_bad_mean": 0.008152180706179355,
+     "lower_bad_held_mean": 0.008003475624332087
+    }
+   }
+  },
+  "G1_5": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11399,
+      "win": 0.45565400473725765,
+      "mean": 0.01090885117925139,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12645598190518267,
+      "avg_loss": -0.08581182520922358,
+      "payoff": 1.4736428411452833,
+      "expectancy": 0.010908851179251382,
+      "gate_n": 5491,
+      "gate_mean": 0.010951021535367292
+     },
+     "pf": {
+      "cagr": 0.11111405214391201,
+      "mdd": -0.23471015228273862,
+      "entries": 1184,
+      "taken_closed": 1184,
+      "taken_win": 0.4653716216216216,
+      "taken_mean": 0.012226197709182872,
+      "big_share": 0.46030405405405406
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6671,
+      "win": 0.46934492579823117,
+      "mean": 0.008814862876830157,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11592352948543287,
+      "avg_loss": -0.08591881936936623,
+      "payoff": 1.3492216296301276,
+      "expectancy": 0.008814862876830143,
+      "gate_n": 3627,
+      "gate_mean": 0.00806251482264866
+     },
+     "pf": {
+      "cagr": 0.06384590526119172,
+      "mdd": -0.23471015228273862,
+      "entries": 756,
+      "taken_closed": 756,
+      "taken_win": 0.48412698412698413,
+      "taken_mean": 0.006893894570917469,
+      "big_share": 0.42857142857142855
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4728,
+      "win": 0.436336717428088,
+      "mean": 0.013863376552654957,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14244100785100755,
+      "avg_loss": -0.08566970163439996,
+      "payoff": 1.6626765955002643,
+      "expectancy": 0.013863376552654967,
+      "gate_n": 1864,
+      "gate_mean": 0.016571522526263475
+     },
+     "pf": {
+      "cagr": 0.15228070993568688,
+      "mdd": -0.15315857778610775,
+      "entries": 441,
+      "taken_closed": 441,
+      "taken_win": 0.43537414965986393,
+      "taken_mean": 0.023268738660219293,
+      "big_share": 0.4444444444444444
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8149,
+      "win": 0.45527058534789544,
+      "mean": 0.008073969913742336,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12365345823899561,
+      "avg_loss": -0.08852434089650539,
+      "payoff": 1.3968300355216425,
+      "expectancy": 0.008073969913742339,
+      "gate_n": 3341,
+      "gate_mean": 0.011123426517501957
+     },
+     "pf": {
+      "cagr": 0.08958621121290022,
+      "mdd": -0.1933004309778963,
+      "entries": 1102,
+      "taken_closed": 1101,
+      "taken_win": 0.4732061762034514,
+      "taken_mean": 0.012453976342327438,
+      "big_share": 0.4727767695099819
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4679,
+      "win": 0.46676640307758066,
+      "mean": 0.006018016249673518,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11491745326595809,
+      "avg_loss": -0.08930718232490184,
+      "payoff": 1.2867660839179254,
+      "expectancy": 0.006018016249673512,
+      "gate_n": 2161,
+      "gate_mean": 0.007113116613894306
+     },
+     "pf": {
+      "cagr": 0.04532641745213195,
+      "mdd": -0.1933004309778963,
+      "entries": 709,
+      "taken_closed": 709,
+      "taken_win": 0.47390691114245415,
+      "taken_mean": 0.008137630247386791,
+      "big_share": 0.41748942172073344
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3470,
+      "win": 0.4397694524495677,
+      "mean": 0.010846248644053,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13615636443893922,
+      "avg_loss": -0.08751961385748834,
+      "payoff": 1.555724007885227,
+      "expectancy": 0.010846248644052994,
+      "gate_n": 1180,
+      "gate_mean": 0.01846773134944783
+     },
+     "pf": {
+      "cagr": 0.13093737763524405,
+      "mdd": -0.12404900900936511,
+      "entries": 408,
+      "taken_closed": 407,
+      "taken_win": 0.47174447174447176,
+      "taken_mean": 0.018987115585932128,
+      "big_share": 0.47549019607843135
+     }
+    }
+   }
+  },
+  "G1_10": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11399,
+      "win": 0.45565400473725765,
+      "mean": 0.010886807749693535,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12645598190518267,
+      "avg_loss": -0.08585232046362004,
+      "payoff": 1.47294774587681,
+      "expectancy": 0.010886807749693521,
+      "gate_n": 5491,
+      "gate_mean": 0.010923265443541084
+     },
+     "pf": {
+      "cagr": 0.11047018425502286,
+      "mdd": -0.23471015228273862,
+      "entries": 1184,
+      "taken_closed": 1184,
+      "taken_win": 0.4653716216216216,
+      "taken_mean": 0.012139906253436005,
+      "big_share": 0.46030405405405406
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6671,
+      "win": 0.46934492579823117,
+      "mean": 0.008792287376866204,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11592352948543287,
+      "avg_loss": -0.0859613620700045,
+      "payoff": 1.3485538932134187,
+      "expectancy": 0.0087922873768662,
+      "gate_n": 3627,
+      "gate_mean": 0.008048250470030181
+     },
+     "pf": {
+      "cagr": 0.06363506300905453,
+      "mdd": -0.23471015228273862,
+      "entries": 756,
+      "taken_closed": 756,
+      "taken_win": 0.48412698412698413,
+      "taken_mean": 0.006825459641093094,
+      "big_share": 0.42857142857142855
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4728,
+      "win": 0.436336717428088,
+      "mean": 0.013842083851032605,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14244100785100755,
+      "avg_loss": -0.08570747720410747,
+      "payoff": 1.661943770807679,
+      "expectancy": 0.01384208385103261,
+      "gate_n": 1864,
+      "gate_mean": 0.016517513999830816
+     },
+     "pf": {
+      "cagr": 0.1510664142553073,
+      "mdd": -0.15315857778610809,
+      "entries": 441,
+      "taken_closed": 441,
+      "taken_win": 0.43537414965986393,
+      "taken_mean": 0.02315437975623503,
+      "big_share": 0.4444444444444444
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8149,
+      "win": 0.45514787090440545,
+      "mean": 0.008055450667601063,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12367393229355629,
+      "avg_loss": -0.08852764580777461,
+      "payoff": 1.397009162110748,
+      "expectancy": 0.008055450667601056,
+      "gate_n": 3341,
+      "gate_mean": 0.011123426517501957
+     },
+     "pf": {
+      "cagr": 0.08958621121290022,
+      "mdd": -0.1933004309778963,
+      "entries": 1102,
+      "taken_closed": 1101,
+      "taken_win": 0.4732061762034514,
+      "taken_mean": 0.012453976342327438,
+      "big_share": 0.4727767695099819
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4679,
+      "win": 0.46676640307758066,
+      "mean": 0.0060075627407296895,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11491745326595809,
+      "avg_loss": -0.08932678632023178,
+      "payoff": 1.2864836853526236,
+      "expectancy": 0.00600756274072968,
+      "gate_n": 2161,
+      "gate_mean": 0.007113116613894306
+     },
+     "pf": {
+      "cagr": 0.04532641745213195,
+      "mdd": -0.1933004309778963,
+      "entries": 709,
+      "taken_closed": 709,
+      "taken_win": 0.47390691114245415,
+      "taken_mean": 0.008137630247386791,
+      "big_share": 0.41748942172073344
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3470,
+      "win": 0.43948126801152737,
+      "mean": 0.010816853437004854,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13621435865176906,
+      "avg_loss": -0.08750252725837583,
+      "payoff": 1.5566905656285543,
+      "expectancy": 0.01081685343700485,
+      "gate_n": 1180,
+      "gate_mean": 0.01846773134944783
+     },
+     "pf": {
+      "cagr": 0.13093737763524405,
+      "mdd": -0.12404900900936511,
+      "entries": 408,
+      "taken_closed": 407,
+      "taken_win": 0.47174447174447176,
+      "taken_mean": 0.018987115585932128,
+      "big_share": 0.47549019607843135
+     }
+    }
+   }
+  },
+  "M1": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11399,
+      "win": 0.45591718571804546,
+      "mean": 0.010930894608809248,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12638965634402022,
+      "avg_loss": -0.08581840960562019,
+      "payoff": 1.4727569168998331,
+      "expectancy": 0.010930894608809257,
+      "gate_n": 5491,
+      "gate_mean": 0.010978777627193502
+     },
+     "pf": {
+      "cagr": 0.11175553555160533,
+      "mdd": -0.23471015228273862,
+      "entries": 1184,
+      "taken_closed": 1184,
+      "taken_win": 0.4670608108108108,
+      "taken_mean": 0.012312489164929736,
+      "big_share": 0.46030405405405406
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6671,
+      "win": 0.469494828361565,
+      "mean": 0.008837438376794111,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11589617080390642,
+      "avg_loss": -0.08590908605432084,
+      "payoff": 1.349056032683488,
+      "expectancy": 0.008837438376794106,
+      "gate_n": 3627,
+      "gate_mean": 0.00807677917526714
+     },
+     "pf": {
+      "cagr": 0.06405654491072799,
+      "mdd": -0.23471015228273862,
+      "entries": 756,
+      "taken_closed": 756,
+      "taken_win": 0.48544973544973546,
+      "taken_mean": 0.006962329500741844,
+      "big_share": 0.42857142857142855
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4728,
+      "win": 0.43675972927241963,
+      "mean": 0.013884669254277306,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1423051995457812,
+      "avg_loss": -0.08569790492970898,
+      "payoff": 1.6605446733208071,
+      "expectancy": 0.013884669254277317,
+      "gate_n": 1864,
+      "gate_mean": 0.016625531052696135
+     },
+     "pf": {
+      "cagr": 0.15349014017033258,
+      "mdd": -0.15315857778610842,
+      "entries": 440,
+      "taken_closed": 440,
+      "taken_win": 0.43636363636363634,
+      "taken_mean": 0.02326128459415045,
+      "big_share": 0.4431818181818182
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8149,
+      "win": 0.45527058534789544,
+      "mean": 0.008092489159883611,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12366838539447687,
+      "avg_loss": -0.08850281947502087,
+      "payoff": 1.3973383687440735,
+      "expectancy": 0.008092489159883615,
+      "gate_n": 3341,
+      "gate_mean": 0.011123426517501957
+     },
+     "pf": {
+      "cagr": 0.08958621121290022,
+      "mdd": -0.1933004309778963,
+      "entries": 1102,
+      "taken_closed": 1101,
+      "taken_win": 0.4732061762034514,
+      "taken_mean": 0.012453976342327438,
+      "big_share": 0.4727767695099819
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4679,
+      "win": 0.46676640307758066,
+      "mean": 0.006028469758617345,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11491745326595809,
+      "avg_loss": -0.08928757832957192,
+      "payoff": 1.2870486064901774,
+      "expectancy": 0.006028469758617337,
+      "gate_n": 2161,
+      "gate_mean": 0.007113116613894306
+     },
+     "pf": {
+      "cagr": 0.04532641745213195,
+      "mdd": -0.1933004309778963,
+      "entries": 709,
+      "taken_closed": 709,
+      "taken_win": 0.47390691114245415,
+      "taken_mean": 0.008137630247386791,
+      "big_share": 0.41748942172073344
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3470,
+      "win": 0.4397694524495677,
+      "mean": 0.010875643851101145,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13619265522978813,
+      "avg_loss": -0.08749563154183936,
+      "payoff": 1.5565652002255959,
+      "expectancy": 0.010875643851101138,
+      "gate_n": 1180,
+      "gate_mean": 0.01846773134944783
+     },
+     "pf": {
+      "cagr": 0.13093737763524405,
+      "mdd": -0.12404900900936511,
+      "entries": 408,
+      "taken_closed": 407,
+      "taken_win": 0.47174447174447176,
+      "taken_mean": 0.018987115585932128,
+      "big_share": 0.47549019607843135
+     }
+    }
+   },
+   "_reasons": {
+    "A": {
+     "stop": 6180,
+     "breakeven": 3303,
+     "ma50": 1822,
+     "time": 85,
+     "delist": 8,
+     "time_resume": 1
+    },
+    "C": {
+     "stop": 4048,
+     "breakeven": 2201,
+     "ma50": 1467,
+     "entry_day_stop": 370,
+     "time": 56,
+     "delist": 6,
+     "time_halted": 1
+    }
+   }
+  },
+  "J1_off": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11431,
+      "win": 0.45595310996413263,
+      "mean": 0.010955307686518787,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12651801282494893,
+      "avg_loss": -0.08589512151134225,
+      "payoff": 1.472935954904523,
+      "expectancy": 0.010955307686518798,
+      "gate_n": 5501,
+      "gate_mean": 0.010980508179090657
+     },
+     "pf": {
+      "cagr": 0.1101105004163283,
+      "mdd": -0.24666513455216676,
+      "entries": 1185,
+      "taken_closed": 1185,
+      "taken_win": 0.4675105485232067,
+      "taken_mean": 0.012424788099878228,
+      "big_share": 0.46244725738396625
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6690,
+      "win": 0.4696562032884903,
+      "mean": 0.008774254196918458,
+      "median": -0.08449999999999985,
+      "avg_win": 0.1158472311994293,
+      "avg_loss": -0.0860462908261619,
+      "payoff": 1.3463361417109057,
+      "expectancy": 0.008774254196918456,
+      "gate_n": 3634,
+      "gate_mean": 0.008100518880284015
+     },
+     "pf": {
+      "cagr": 0.06118797914376284,
+      "mdd": -0.24666513455216676,
+      "entries": 757,
+      "taken_closed": 757,
+      "taken_win": 0.4861294583883752,
+      "taken_mean": 0.007145188678520113,
+      "big_share": 0.4319682959048877
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4741,
+      "win": 0.4366167475216199,
+      "mean": 0.014032980718669432,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14271491904107575,
+      "avg_loss": -0.08569431704523213,
+      "payoff": 1.6653953723179376,
+      "expectancy": 0.014032980718669423,
+      "gate_n": 1867,
+      "gate_mean": 0.016586229181695552
+     },
+     "pf": {
+      "cagr": 0.15349014017033258,
+      "mdd": -0.15315857778610842,
+      "entries": 440,
+      "taken_closed": 440,
+      "taken_win": 0.43636363636363634,
+      "taken_mean": 0.02326128459415045,
+      "big_share": 0.4431818181818182
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8155,
+      "win": 0.4550582464745555,
+      "mean": 0.008022134291442695,
+      "median": -0.08449999999999996,
+      "avg_win": 0.123639013437874,
+      "avg_loss": -0.0885247240596839,
+      "payoff": 1.396660817090103,
+      "expectancy": 0.008022134291442704,
+      "gate_n": 3345,
+      "gate_mean": 0.011075258900326844
+     },
+     "pf": {
+      "cagr": 0.08559564520256369,
+      "mdd": -0.2610565429085284,
+      "entries": 1132,
+      "taken_closed": 1131,
+      "taken_win": 0.47480106100795755,
+      "taken_mean": 0.015767833886414426,
+      "big_share": 0.43904593639575973
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4683,
+      "win": 0.4667947896647448,
+      "mean": 0.006002216326075555,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11484441307744453,
+      "avg_loss": -0.08928374366531114,
+      "payoff": 1.2862858160153998,
+      "expectancy": 0.00600221632607556,
+      "gate_n": 2164,
+      "gate_mean": 0.0070966331132471605
+     },
+     "pf": {
+      "cagr": 0.04406426577284983,
+      "mdd": -0.2610565429085284,
+      "entries": 733,
+      "taken_closed": 733,
+      "taken_win": 0.4761255115961801,
+      "taken_mean": 0.011146136962264219,
+      "big_share": 0.39017735334242837
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3472,
+      "win": 0.43922811059907835,
+      "mean": 0.010746580095536683,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13624556844633226,
+      "avg_loss": -0.08755129213608286,
+      "payoff": 1.5561799845805,
+      "expectancy": 0.010746580095536681,
+      "gate_n": 1181,
+      "gate_mean": 0.01836547583787166
+     },
+     "pf": {
+      "cagr": 0.12343113053241184,
+      "mdd": -0.12438147024811363,
+      "entries": 415,
+      "taken_closed": 414,
+      "taken_win": 0.47101449275362317,
+      "taken_mean": 0.02261910547865736,
+      "big_share": 0.43614457831325304
+     }
+    }
+   }
+  },
+  "J1_20": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11409,
+      "win": 0.45569287404680514,
+      "mean": 0.010911761745797348,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1265066043760579,
+      "avg_loss": -0.08586401713258023,
+      "payoff": 1.4733366618606092,
+      "expectancy": 0.010911761745797333,
+      "gate_n": 5493,
+      "gate_mean": 0.011106493346244223
+     },
+     "pf": {
+      "cagr": 0.11175553555160533,
+      "mdd": -0.23471015228273862,
+      "entries": 1184,
+      "taken_closed": 1184,
+      "taken_win": 0.4670608108108108,
+      "taken_mean": 0.012312489164929736,
+      "big_share": 0.46030405405405406
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6678,
+      "win": 0.4693021862833184,
+      "mean": 0.008849816340757538,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11609687271508835,
+      "avg_loss": -0.08598999028372124,
+      "payoff": 1.3501207795469032,
+      "expectancy": 0.008849816340757544,
+      "gate_n": 3629,
+      "gate_mean": 0.008271694149543655
+     },
+     "pf": {
+      "cagr": 0.06405654491072799,
+      "mdd": -0.23471015228273862,
+      "entries": 756,
+      "taken_closed": 756,
+      "taken_win": 0.48544973544973546,
+      "taken_mean": 0.006962329500741844,
+      "big_share": 0.42857142857142855
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4731,
+      "win": 0.4364827731980554,
+      "mean": 0.013822282019493363,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1423051995457812,
+      "avg_loss": -0.08569655694966805,
+      "payoff": 1.6605707931692164,
+      "expectancy": 0.013822282019493377,
+      "gate_n": 1864,
+      "gate_mean": 0.016625531052696135
+     },
+     "pf": {
+      "cagr": 0.15349014017033258,
+      "mdd": -0.15315857778610842,
+      "entries": 440,
+      "taken_closed": 440,
+      "taken_win": 0.43636363636363634,
+      "taken_mean": 0.02326128459415045,
+      "big_share": 0.4431818181818182
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8155,
+      "win": 0.4550582464745555,
+      "mean": 0.008031566918901074,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12365974183370346,
+      "avg_loss": -0.0885247240596839,
+      "payoff": 1.3968949708369758,
+      "expectancy": 0.008031566918901084,
+      "gate_n": 3345,
+      "gate_mean": 0.011098255335879334
+     },
+     "pf": {
+      "cagr": 0.08559564520256369,
+      "mdd": -0.2610565429085284,
+      "entries": 1132,
+      "taken_closed": 1131,
+      "taken_win": 0.47480106100795755,
+      "taken_mean": 0.015767833886414426,
+      "big_share": 0.43904593639575973
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4683,
+      "win": 0.4667947896647448,
+      "mean": 0.00601864235147019,
+      "median": -0.08449999999999996,
+      "avg_win": 0.1148796020421852,
+      "avg_loss": -0.08928374366531114,
+      "payoff": 1.2866799411192102,
+      "expectancy": 0.006018642351470198,
+      "gate_n": 2164,
+      "gate_mean": 0.007132179821621965
+     },
+     "pf": {
+      "cagr": 0.04406426577284983,
+      "mdd": -0.2610565429085284,
+      "entries": 733,
+      "taken_closed": 733,
+      "taken_win": 0.4761255115961801,
+      "taken_mean": 0.011146136962264219,
+      "big_share": 0.39017735334242837
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3472,
+      "win": 0.43922811059907835,
+      "mean": 0.010746580095536683,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13624556844633226,
+      "avg_loss": -0.08755129213608286,
+      "payoff": 1.5561799845805,
+      "expectancy": 0.010746580095536681,
+      "gate_n": 1181,
+      "gate_mean": 0.01836547583787166
+     },
+     "pf": {
+      "cagr": 0.12343113053241184,
+      "mdd": -0.12438147024811363,
+      "entries": 415,
+      "taken_closed": 414,
+      "taken_win": 0.47101449275362317,
+      "taken_mean": 0.02261910547865736,
+      "big_share": 0.43614457831325304
+     }
+    }
+   }
+  },
+  "J1_120": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11391,
+      "win": 0.4558862259678694,
+      "mean": 0.010936150087254959,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12640839004622936,
+      "avg_loss": -0.0858123723565905,
+      "payoff": 1.4730788413696738,
+      "expectancy": 0.010936150087254945,
+      "gate_n": 5486,
+      "gate_mean": 0.010997021592932567
+     },
+     "pf": {
+      "cagr": 0.11363260428299382,
+      "mdd": -0.23471015228273862,
+      "entries": 1186,
+      "taken_closed": 1186,
+      "taken_win": 0.4671163575042159,
+      "taken_mean": 0.012340822381069157,
+      "big_share": 0.46037099494097805
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6667,
+      "win": 0.4694765261736913,
+      "mean": 0.008829903916258906,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11587524998339649,
+      "avg_loss": -0.08589781256384872,
+      "payoff": 1.3489895321521166,
+      "expectancy": 0.008829903916258895,
+      "gate_n": 3624,
+      "gate_mean": 0.008126564728643062
+     },
+     "pf": {
+      "cagr": 0.06405654491072799,
+      "mdd": -0.23471015228273862,
+      "entries": 756,
+      "taken_closed": 756,
+      "taken_win": 0.48544973544973546,
+      "taken_mean": 0.006962329500741844,
+      "big_share": 0.42857142857142855
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4724,
+      "win": 0.43670618120237087,
+      "mean": 0.013908703690563738,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14238935388368304,
+      "avg_loss": -0.08569880527163286,
+      "payoff": 1.6615092057860381,
+      "expectancy": 0.013908703690563733,
+      "gate_n": 1862,
+      "gate_mean": 0.01658377544695252
+     },
+     "pf": {
+      "cagr": 0.15176739208194046,
+      "mdd": -0.15315857778610797,
+      "entries": 440,
+      "taken_closed": 440,
+      "taken_win": 0.43636363636363634,
+      "taken_mean": 0.02326128459415045,
+      "big_share": 0.4431818181818182
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8146,
+      "win": 0.4553154922661429,
+      "mean": 0.008096487621861024,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12361782642373027,
+      "avg_loss": -0.08847070769392285,
+      "payoff": 1.3972740768775576,
+      "expectancy": 0.00809648762186102,
+      "gate_n": 3340,
+      "gate_mean": 0.01117184020948041
+     },
+     "pf": {
+      "cagr": 0.0896483522949465,
+      "mdd": -0.1933004309778963,
+      "entries": 1102,
+      "taken_closed": 1101,
+      "taken_win": 0.4732061762034514,
+      "taken_mean": 0.012483919816300891,
+      "big_share": 0.4727767695099819
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4677,
+      "win": 0.4669660038486209,
+      "mean": 0.00605686680129899,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11482645986734219,
+      "avg_loss": -0.0892310558847172,
+      "payoff": 1.2868441231457932,
+      "expectancy": 0.0060568668012989935,
+      "gate_n": 2160,
+      "gate_mean": 0.007186121901535243
+     },
+     "pf": {
+      "cagr": 0.04543510458024036,
+      "mdd": -0.1933004309778963,
+      "entries": 709,
+      "taken_closed": 709,
+      "taken_win": 0.47390691114245415,
+      "taken_mean": 0.008184129210496481,
+      "big_share": 0.41748942172073344
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3469,
+      "win": 0.43960795618333814,
+      "mean": 0.01084635979763751,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13620821629858376,
+      "avg_loss": -0.08749563154183936,
+      "payoff": 1.5567430498910182,
+      "expectancy": 0.010846359797637511,
+      "gate_n": 1180,
+      "gate_mean": 0.01846773134944783
+     },
+     "pf": {
+      "cagr": 0.13093737763524405,
+      "mdd": -0.12404900900936511,
+      "entries": 408,
+      "taken_closed": 407,
+      "taken_win": 0.47174447174447176,
+      "taken_mean": 0.018987115585932128,
+      "big_share": 0.47549019607843135
+     }
+    }
+   }
+  },
+  "X1": {
+   "A": {
+    "full": {
+     "trades": {
+      "n": 11230,
+      "win": 0.4564559216384684,
+      "mean": 0.011206981790489887,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12677708561030995,
+      "avg_loss": -0.08584615585374301,
+      "payoff": 1.4767939734692535,
+      "expectancy": 0.011206981790489887,
+      "gate_n": 5406,
+      "gate_mean": 0.011126516762345103
+     },
+     "pf": {
+      "cagr": 0.09926072464501878,
+      "mdd": -0.25645511097801543,
+      "entries": 1221,
+      "taken_closed": 1221,
+      "taken_win": 0.4668304668304668,
+      "taken_mean": 0.014162656689346242,
+      "big_share": 0.42342342342342343
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 6533,
+      "win": 0.47084034899739785,
+      "mean": 0.00923002395714,
+      "median": -0.08449999999999985,
+      "avg_win": 0.11621065458228738,
+      "avg_loss": -0.0859601466540701,
+      "payoff": 1.3519131726235247,
+      "expectancy": 0.009230023957140003,
+      "gate_n": 3559,
+      "gate_mean": 0.008279233836925772
+     },
+     "pf": {
+      "cagr": 0.047267726523039455,
+      "mdd": -0.25645511097801543,
+      "entries": 786,
+      "taken_closed": 786,
+      "taken_win": 0.4860050890585242,
+      "taken_mean": 0.008629642693603761,
+      "big_share": 0.37659033078880405
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 4697,
+      "win": 0.4364487971045348,
+      "mean": 0.013956708323441728,
+      "median": -0.08449999999999996,
+      "avg_win": 0.14263188650894282,
+      "avg_loss": -0.08569728309336117,
+      "payoff": 1.6643688266471108,
+      "expectancy": 0.013956708323441723,
+      "gate_n": 1847,
+      "gate_mean": 0.016612970434011262
+     },
+     "pf": {
+      "cagr": 0.16278719612833692,
+      "mdd": -0.1522486543591054,
+      "entries": 442,
+      "taken_closed": 442,
+      "taken_win": 0.4343891402714932,
+      "taken_mean": 0.023874692155648754,
+      "big_share": 0.4230769230769231
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "trades": {
+      "n": 8083,
+      "win": 0.45577137201534085,
+      "mean": 0.008319864892891642,
+      "median": -0.08449999999999996,
+      "avg_win": 0.12393367553847355,
+      "avg_loss": -0.08850243072391303,
+      "payoff": 1.400342053034563,
+      "expectancy": 0.008319864892891653,
+      "gate_n": 3333,
+      "gate_mean": 0.011734836510087903
+     },
+     "pf": {
+      "cagr": 0.12392752437818033,
+      "mdd": -0.18385152102009494,
+      "entries": 1055,
+      "taken_closed": 1054,
+      "taken_win": 0.4819734345351044,
+      "taken_mean": 0.019433939779624508,
+      "big_share": 0.5014218009478673
+     }
+    },
+    "2016_2021": {
+     "trades": {
+      "n": 4630,
+      "win": 0.46695464362850975,
+      "mean": 0.006202584682034384,
+      "median": -0.08449999999999996,
+      "avg_win": 0.11519346264117743,
+      "avg_loss": -0.08927483758201234,
+      "payoff": 1.290323967661716,
+      "expectancy": 0.0062025846820343705,
+      "gate_n": 2156,
+      "gate_mean": 0.007710083498400036
+     },
+     "pf": {
+      "cagr": 0.10999634131461677,
+      "mdd": -0.18385152102009494,
+      "entries": 663,
+      "taken_closed": 663,
+      "taken_win": 0.4856711915535445,
+      "taken_mean": 0.015732291932733473,
+      "big_share": 0.4841628959276018
+     }
+    },
+    "2022_end": {
+     "trades": {
+      "n": 3453,
+      "win": 0.44077613669273097,
+      "mean": 0.01115884762566578,
+      "median": -0.08449999999999996,
+      "avg_win": 0.13634914221649866,
+      "avg_loss": -0.08751522195861576,
+      "payoff": 1.5580048723520978,
+      "expectancy": 0.011158847625665783,
+      "gate_n": 1177,
+      "gate_mean": 0.019107281279161007
+     },
+     "pf": {
+      "cagr": 0.1261894570249622,
+      "mdd": -0.1242826858907442,
+      "entries": 408,
+      "taken_closed": 407,
+      "taken_win": 0.4742014742014742,
+      "taken_mean": 0.023965284796783885,
+      "big_share": 0.4362745098039216
+     }
+    }
+   }
+  }
+ }
+}

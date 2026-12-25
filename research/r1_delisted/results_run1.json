@@ -1,0 +1,1234 @@
+{
+ "run_at_kst": "2026-12-20 21:56:11.523245",
+ "today": "2026-12-20",
+ "terms": {
+  "FinanceData/marcap": {
+   "ok": false,
+   "status": 404,
+   "len": 118,
+   "head": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/repos#get-a-repository\",\"status\":\"404\"}"
+  },
+  "FinanceData/fdr_krx_data_cache": {
+   "license": null,
+   "pushed_at": "2026-12-18T20:17:45Z"
+  },
+  "FinanceData/FinanceDataReader": {
+   "license": "MIT",
+   "pushed_at": "2026-12-10T08:20:57Z"
+  },
+  "robots https://fchart.stock.naver.com": "User-agent: *\nDisallow: /",
+  "robots https://api.finance.naver.com": "User-agent: *\nDisallow: /",
+  "robots https://finance.naver.com": "User-agent: *\nDisallow: /\n",
+  "robots https://data.krx.co.kr": {
+   "ok": false,
+   "status": 404,
+   "len": 148,
+   "head": "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\"> <HTML><HEAD> <TITLE> 404 Not Found </TITLE> </HEAD><BODY> <H1>Not Found</H1> <HR> </BODY></HTML> "
+  },
+  "robots https://kind.krx.co.kr": "<br>\r\n<br>\r\n<center>\r\n<h2>\r\nThe request / response that are contrary to the Web firewall security policies have been blocked.\r\n</h2>\r\n<table>\r\n<tr>\r\n<td>Detect time</td>\r\n<td></td>\r\n</tr>\r\n<tr>\r\n<td>Detect client IP</td>\r\n<td></td>\r\n</tr>\r\n<tr>\r\n<td>Detect URL</td>\r\n<td></td>\r\n</tr>\r\n</table>\r\n</cen"
+ },
+ "delisting_list": {
+  "fdr_stocklisting": {
+   "ok": true,
+   "rows": 4240,
+   "sec": 0.6,
+   "cols": [
+    "Unnamed: 0",
+    "Symbol",
+    "Name",
+    "Market",
+    "SecuGroup",
+    "Kind",
+    "ListingDate",
+    "DelistingDate",
+    "Reason",
+    "ArrantEnforceDate",
+    "ArrantEndDate",
+    "Industry",
+    "ParValue",
+    "ListingShares",
+    "ToSymbol",
+    "ToName"
+   ]
+  },
+  "github_cache": {
+   "ok": true,
+   "file_date": "2026-12-19",
+   "rows": 4240,
+   "cols": [
+    "Unnamed: 0",
+    "Symbol",
+    "Name",
+    "Market",
+    "SecuGroup",
+    "Kind",
+    "ListingDate",
+    "DelistingDate",
+    "Reason",
+    "ArrantEnforceDate",
+    "ArrantEndDate",
+    "Industry",
+    "ParValue",
+    "ListingShares",
+    "ToSymbol",
+    "ToName"
+   ]
+  },
+  "krx_direct_MDCSTAT23801": {
+   "ok": false,
+   "error": "ReadTimeout: HTTPSConnectionPool(host='data.krx.co.kr', port=443): Read timed out. (read timeout=20)",
+   "json": false
+  },
+  "kind_delcompany": {
+   "ok": true,
+   "status": 200,
+   "len": 446314,
+   "head": "\r \r \r \r \r \r \r \r <!-- 게시판 start -->\r <section class=\"scrarea type-00\">\r \t<table class=\"list type-00 tmt30\" summary=\"번호, 회사명, 폐지일자, 폐지사유, 비고\">\r \t\t<caption>목록</cap",
+   "tr_count": 689,
+   "rows": 688,
+   "cols": [
+    "Unnamed: 0",
+    "Unnamed: 1",
+    "Unnamed: 2",
+    "Unnamed: 3",
+    "Unnamed: 4"
+   ],
+   "sample": [
+    [
+     "688",
+     "솔루믹스",
+     "2026-12-09",
+     "'24사업연도 및 '25사업연도 감사의견 의견거절",
+     "nan"
+    ],
+    [
+     "687",
+     "SK증권제12호스팩",
+     "2026-12-08",
+     "상장예비심사신청서 미제출 등으로 관리종목으로 지정된 날부터 1개월 이내 동 사유 미해소",
+     "nan"
+    ],
+    [
+     "686",
+     "유안타제16호스팩",
+     "2026-12-08",
+     "상장예비심사신청서 미제출 등으로 관리종목으로 지정된 날부터 1개월 이내 동 사유 미해소",
+     "nan"
+    ]
+   ]
+  }
+ },
+ "delisting_universe": {
+  "n_2016_on_common": 457,
+  "by_cat": {
+   "부실·관리종목": 201,
+   "합병·주식교환": 139,
+   "기타": 86,
+   "자진(신청)": 31
+  },
+  "by_year": {
+   "2016": 18,
+   "2017": 31,
+   "2018": 38,
+   "2019": 15,
+   "2020": 31,
+   "2021": 37,
+   "2022": 40,
+   "2023": 38,
+   "2024": 52,
+   "2025": 71,
+   "2026": 86
+  },
+  "reason_top": {
+   "기업의 계속성 및 경영의 투명성 등을 종합적으로 고려하여 상장폐지기준에 해당한다고 결정": 53,
+   "피흡수합병(스팩소멸합병)": 53,
+   "상장예비심사 청구서 미제출로 관리종목 지정 후 1개월 이내 동 사유 미해소": 51,
+   "지주회사(최대주주등)의 완전자회사화 등": 30,
+   "피흡수합병": 29,
+   "해산 사유 발생": 23,
+   "합병상장예비심사신청서 미제출로 관리종목 지정 후 1개월 이내 동 사유 미해소": 22,
+   "상장예비심사 청구서 미제출로 관리종목 지정 후 1개월 이내 동사유 미해소": 21,
+   "상장예비심사신청서 미제출 등으로 관리종목으로 지정된 날부터 1개월 이내 동 사유 미해소": 20,
+   "감사의견 거절(감사범위 제한)": 15,
+   "감사의견 거절(감사범위 제한 및 계속기업 존속능력에 대한 불확실성)": 13,
+   "타법인의 완전자회사로 편입": 11,
+   "감사의견 의견거절 2년 계속": 10,
+   "감사의견거절(감사범위 제한)": 9,
+   "감사의견 거절(감사범위 제한 및 계속기업 존속능력 불확실성)": 7
+  }
+ },
+ "marcap": {},
+ "sample": [
+  {
+   "code": "111610",
+   "name": "승화프리텍",
+   "market": "KOSDAQ",
+   "delist": "2016-01-25",
+   "reason": "기업의 계속성, 경영의 투명성 또는 그 밖에 코스닥시장의 건전성 등을 종합적으로 고려하여 상장폐지 기준에 해",
+   "cat": "기타",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 1500,
+    "first": "2010-01-06",
+    "last": "2016-01-22",
+    "vol_pos": 0.795,
+    "gap_days_to_delist": 3,
+    "sec": 0.91
+   },
+   "naver_sisejson": {
+    "rows": 263,
+    "first": "2015-01-02",
+    "last": "2016-01-22",
+    "vol_pos": 0.027,
+    "gap_days_to_delist": 3,
+    "sec": 0.69
+   },
+   "sise_vs_sisejson": {
+    "n": 15,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "ChunkedEncodingError: ('Connection broken: IncompleteRead(0 bytes read, 987295 more expected)', IncompleteRead(0 bytes read, 987295 more expected))"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "298870",
+   "name": "우리벤처파트너스",
+   "market": "KOSDAQ",
+   "delist": "2023-08-28",
+   "reason": "타법인의 완전자회사로 편입",
+   "cat": "기타",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 419,
+    "first": "2021-12-16",
+    "last": "2023-08-25",
+    "vol_pos": 0.964,
+    "gap_days_to_delist": 3,
+    "sec": 0.83
+   },
+   "naver_sisejson": {
+    "rows": 419,
+    "first": "2021-12-16",
+    "last": "2023-08-25",
+    "vol_pos": 0.964,
+    "gap_days_to_delist": 3,
+    "sec": 0.65
+   },
+   "sise_vs_sisejson": {
+    "n": 419,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "290380",
+   "name": "대유",
+   "market": "KOSDAQ",
+   "delist": "2025-08-21",
+   "reason": "기업의 계속성 및 경영의 투명성 등을 종합적으로 고려하여 상장폐지기준에 해당한다고 결정",
+   "cat": "기타",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 1725,
+    "first": "2018-08-10",
+    "last": "2025-08-20",
+    "vol_pos": 0.678,
+    "gap_days_to_delist": 1,
+    "sec": 1.06
+   },
+   "naver_sisejson": {
+    "rows": 1725,
+    "first": "2018-08-10",
+    "last": "2025-08-20",
+    "vol_pos": 0.678,
+    "gap_days_to_delist": 1,
+    "sec": 1.08
+   },
+   "sise_vs_sisejson": {
+    "n": 1725,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "005110",
+   "name": "한창",
+   "market": "KOSPI",
+   "delist": "2026-10-15",
+   "reason": "기업의 계속성, 경영의 투명성 및 기타 공익과 투자자 보호 등을 종합적으로 고려하여 상장폐지 기준에 해당한다",
+   "cat": "기타",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2014-07-21",
+    "last": "2026-10-14",
+    "vol_pos": 0.791,
+    "gap_days_to_delist": 1,
+    "sec": 1.3
+   },
+   "naver_sisejson": {
+    "rows": 2890,
+    "first": "2015-01-02",
+    "last": "2026-10-14",
+    "vol_pos": 0.783,
+    "gap_days_to_delist": 1,
+    "sec": 1.04
+   },
+   "sise_vs_sisejson": {
+    "n": 2642,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "003940",
+   "name": "삼양제넥스",
+   "market": "KOSPI",
+   "delist": "2016-01-21",
+   "reason": "해산 사유 발생",
+   "cat": "부실·관리종목",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2003-12-18",
+    "last": "2016-01-20",
+    "vol_pos": 0.989,
+    "gap_days_to_delist": 1,
+    "sec": 1.32
+   },
+   "naver_sisejson": {
+    "rows": 261,
+    "first": "2015-01-02",
+    "last": "2016-01-20",
+    "vol_pos": 0.939,
+    "gap_days_to_delist": 1,
+    "sec": 0.64
+   },
+   "sise_vs_sisejson": {
+    "n": 13,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "232330",
+   "name": "SK3호스팩",
+   "market": "KOSDAQ",
+   "delist": "2019-08-30",
+   "reason": "상장예비심사 청구서 미제출로 관리종목 지정 후 1개월 이내 동 사유 미해소",
+   "cat": "부실·관리종목",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 683,
+    "first": "2016-11-16",
+    "last": "2019-08-29",
+    "vol_pos": 0.861,
+    "gap_days_to_delist": 1,
+    "sec": 0.86
+   },
+   "naver_sisejson": {
+    "rows": 683,
+    "first": "2016-11-16",
+    "last": "2019-08-29",
+    "vol_pos": 0.861,
+    "gap_days_to_delist": 1,
+    "sec": 0.86
+   },
+   "sise_vs_sisejson": {
+    "n": 683,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "126870",
+   "name": "뉴로스",
+   "market": "KOSDAQ",
+   "delist": "2022-10-26",
+   "reason": "감사의견 거절(감사범위 제한 및 계속기업 존속능력 불확실성)",
+   "cat": "부실·관리종목",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 2632,
+    "first": "2012-02-15",
+    "last": "2022-10-25",
+    "vol_pos": 0.853,
+    "gap_days_to_delist": 1,
+    "sec": 1.21
+   },
+   "naver_sisejson": {
+    "rows": 1922,
+    "first": "2015-01-02",
+    "last": "2022-10-25",
+    "vol_pos": 0.798,
+    "gap_days_to_delist": 1,
+    "sec": 0.99
+   },
+   "sise_vs_sisejson": {
+    "n": 1674,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "046070",
+   "name": "코다코",
+   "market": "KOSDAQ",
+   "delist": "2026-09-21",
+   "reason": "감사의견 거절(감사범위 제한 및 계속기업 존속능력 불확실성)",
+   "cat": "부실·관리종목",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2014-07-01",
+    "last": "2026-09-18",
+    "vol_pos": 0.694,
+    "gap_days_to_delist": 3,
+    "sec": 1.15
+   },
+   "naver_sisejson": {
+    "rows": 2876,
+    "first": "2015-01-02",
+    "last": "2026-09-18",
+    "vol_pos": 0.68,
+    "gap_days_to_delist": 3,
+    "sec": 1.3
+   },
+   "sise_vs_sisejson": {
+    "n": 2628,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "008020",
+   "name": "경남에너지",
+   "market": "KOSPI",
+   "delist": "2016-05-19",
+   "reason": "신청에 의한 상장폐지",
+   "cat": "자진(신청)",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2004-04-19",
+    "last": "2016-05-18",
+    "vol_pos": 0.995,
+    "gap_days_to_delist": 1,
+    "sec": 1.22
+   },
+   "naver_sisejson": {
+    "rows": 339,
+    "first": "2015-01-02",
+    "last": "2016-05-18",
+    "vol_pos": 0.953,
+    "gap_days_to_delist": 1,
+    "sec": 0.82
+   },
+   "sise_vs_sisejson": {
+    "n": 91,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "335890",
+   "name": "비올",
+   "market": "KOSDAQ",
+   "delist": "2025-12-10",
+   "reason": "상장폐지 신청('25.11.06)",
+   "cat": "자진(신청)",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 1478,
+    "first": "2019-12-03",
+    "last": "2025-12-09",
+    "vol_pos": 0.947,
+    "gap_days_to_delist": 1,
+    "sec": 1.07
+   },
+   "naver_sisejson": {
+    "rows": 1478,
+    "first": "2019-12-03",
+    "last": "2025-12-09",
+    "vol_pos": 0.947,
+    "gap_days_to_delist": 1,
+    "sec": 1.07
+   },
+   "sise_vs_sisejson": {
+    "n": 1478,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "467930",
+   "name": "IBKS제23호스팩",
+   "market": "KOSDAQ",
+   "delist": "2026-07-28",
+   "reason": "상장예비심사신청서 미제출 등으로 관리종목으로 지정된 날부터 1개월 이내 동 사유 미해소",
+   "cat": "자진(신청)",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 628,
+    "first": "2023-12-22",
+    "last": "2026-07-27",
+    "vol_pos": 0.998,
+    "gap_days_to_delist": 1,
+    "sec": 0.7
+   },
+   "naver_sisejson": {
+    "rows": 628,
+    "first": "2023-12-22",
+    "last": "2026-07-27",
+    "vol_pos": 0.998,
+    "gap_days_to_delist": 1,
+    "sec": 0.71
+   },
+   "sise_vs_sisejson": {
+    "n": 628,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "474490",
+   "name": "유안타제16호스팩",
+   "market": "KOSDAQ",
+   "delist": "2026-12-08",
+   "reason": "상장예비심사신청서 미제출 등으로 관리종목으로 지정된 날부터 1개월 이내 동 사유 미해소",
+   "cat": "자진(신청)",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 632,
+    "first": "2024-05-02",
+    "last": "2026-12-07",
+    "vol_pos": 0.998,
+    "gap_days_to_delist": 1,
+    "sec": 0.72
+   },
+   "naver_sisejson": {
+    "rows": 632,
+    "first": "2024-05-02",
+    "last": "2026-12-07",
+    "vol_pos": 0.998,
+    "gap_days_to_delist": 1,
+    "sec": 0.87
+   },
+   "sise_vs_sisejson": {
+    "n": 632,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "158380",
+   "name": "삼목강업",
+   "market": "KOSDAQ",
+   "delist": "2016-04-21",
+   "reason": "피흡수합병",
+   "cat": "합병·주식교환",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 731,
+    "first": "2013-04-30",
+    "last": "2016-04-20",
+    "vol_pos": 0.953,
+    "gap_days_to_delist": 1,
+    "sec": 0.96
+   },
+   "naver_sisejson": {
+    "rows": 321,
+    "first": "2015-01-02",
+    "last": "2016-04-20",
+    "vol_pos": 0.894,
+    "gap_days_to_delist": 1,
+    "sec": 0.82
+   },
+   "sise_vs_sisejson": {
+    "n": 73,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "396770",
+   "name": "엔에이치스팩22호",
+   "market": "KOSDAQ",
+   "delist": "2023-04-28",
+   "reason": "피흡수합병(스팩소멸합병)",
+   "cat": "합병·주식교환",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 332,
+    "first": "2021-12-24",
+    "last": "2023-04-27",
+    "vol_pos": 0.705,
+    "gap_days_to_delist": 1,
+    "sec": 0.64
+   },
+   "naver_sisejson": {
+    "rows": 332,
+    "first": "2021-12-24",
+    "last": "2023-04-27",
+    "vol_pos": 0.705,
+    "gap_days_to_delist": 1,
+    "sec": 0.83
+   },
+   "sise_vs_sisejson": {
+    "n": 332,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "457390",
+   "name": "대신밸런스제15호스팩",
+   "market": "KOSDAQ",
+   "delist": "2025-05-15",
+   "reason": "피흡수합병(스팩소멸합병)",
+   "cat": "합병·주식교환",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 412,
+    "first": "2023-08-30",
+    "last": "2025-05-14",
+    "vol_pos": 0.864,
+    "gap_days_to_delist": 1,
+    "sec": 0.68
+   },
+   "naver_sisejson": {
+    "rows": 412,
+    "first": "2023-08-30",
+    "last": "2025-05-14",
+    "vol_pos": 0.864,
+    "gap_days_to_delist": 1,
+    "sec": 0.83
+   },
+   "sise_vs_sisejson": {
+    "n": 412,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "475250",
+   "name": "하나33호스팩",
+   "market": "KOSDAQ",
+   "delist": "2026-12-01",
+   "reason": "합병상장예비심사신청서 미제출로 관리종목 지정 후 1개월 이내 동 사유 미해소",
+   "cat": "합병·주식교환",
+   "to": "nan",
+   "naver_sise": {
+    "rows": 632,
+    "first": "2024-04-24",
+    "last": "2026-11-30",
+    "vol_pos": 0.994,
+    "gap_days_to_delist": 1,
+    "sec": 0.87
+   },
+   "naver_sisejson": {
+    "rows": 632,
+    "first": "2024-04-24",
+    "last": "2026-11-30",
+    "vol_pos": 0.994,
+    "gap_days_to_delist": 1,
+    "sec": 0.86
+   },
+   "sise_vs_sisejson": {
+    "n": 632,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "117930",
+   "name": "한진해운(2017 파산)",
+   "market": "",
+   "delist": "2017-03-07",
+   "reason": "해산 사유 발생",
+   "cat": "부실·관리종목",
+   "to": "",
+   "naver_sise": {
+    "rows": 1778,
+    "first": "2009-12-29",
+    "last": "2017-03-06",
+    "vol_pos": 0.989,
+    "gap_days_to_delist": 1,
+    "sec": 1.15
+   },
+   "naver_sisejson": {
+    "rows": 537,
+    "first": "2015-01-02",
+    "last": "2017-03-06",
+    "vol_pos": 0.965,
+    "gap_days_to_delist": 1,
+    "sec": 0.7
+   },
+   "sise_vs_sisejson": {
+    "n": 289,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "036490",
+   "name": "SK머티리얼즈(2021 합병)",
+   "market": "",
+   "delist": "2021-12-27",
+   "reason": "피흡수합병",
+   "cat": "합병·주식교환",
+   "to": "",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2009-11-02",
+    "last": "2021-12-24",
+    "vol_pos": 0.993,
+    "gap_days_to_delist": 3,
+    "sec": 1.15
+   },
+   "naver_sisejson": {
+    "rows": 1719,
+    "first": "2015-01-02",
+    "last": "2021-12-24",
+    "vol_pos": 0.988,
+    "gap_days_to_delist": 3,
+    "sec": 1.01
+   },
+   "sise_vs_sisejson": {
+    "n": 1471,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "091990",
+   "name": "셀트리온헬스케어(2024 합병)",
+   "market": "",
+   "delist": "2024-01-12",
+   "reason": "피흡수합병",
+   "cat": "합병·주식교환",
+   "to": "",
+   "naver_sise": {
+    "rows": 1587,
+    "first": "2017-07-28",
+    "last": "2024-01-11",
+    "vol_pos": 0.99,
+    "gap_days_to_delist": 1,
+    "sec": 0.99
+   },
+   "naver_sisejson": {
+    "rows": 1587,
+    "first": "2017-07-28",
+    "last": "2024-01-11",
+    "vol_pos": 0.99,
+    "gap_days_to_delist": 1,
+    "sec": 1.15
+   },
+   "sise_vs_sisejson": {
+    "n": 1587,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "048260",
+   "name": "오스템임플란트(2023 자진)",
+   "market": "",
+   "delist": "2023-08-14",
+   "reason": "상장폐지 신청('23.06.28)",
+   "cat": "자진(신청)",
+   "to": "",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2011-06-15",
+    "last": "2023-08-11",
+    "vol_pos": 0.957,
+    "gap_days_to_delist": 3,
+    "sec": 1.33
+   },
+   "naver_sisejson": {
+    "rows": 2122,
+    "first": "2015-01-02",
+    "last": "2023-08-11",
+    "vol_pos": 0.944,
+    "gap_days_to_delist": 3,
+    "sec": 1.18
+   },
+   "sise_vs_sisejson": {
+    "n": 1874,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "000060",
+   "name": "메리츠화재(2023 주식교환)",
+   "market": "",
+   "delist": "2023-02-21",
+   "reason": "지주회사(최대주주등)의 완전자회사화 등",
+   "cat": "합병·주식교환",
+   "to": "",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2010-12-20",
+    "last": "2023-02-20",
+    "vol_pos": 0.99,
+    "gap_days_to_delist": 1,
+    "sec": 1.14
+   },
+   "naver_sisejson": {
+    "rows": 2003,
+    "first": "2015-01-02",
+    "last": "2023-02-20",
+    "vol_pos": 0.992,
+    "gap_days_to_delist": 1,
+    "sec": 1.03
+   },
+   "sise_vs_sisejson": {
+    "n": 1755,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "008560",
+   "name": "메리츠증권(2023 주식교환)",
+   "market": "",
+   "delist": "2023-04-25",
+   "reason": "지주회사(최대주주등)의 완전자회사화 등",
+   "cat": "합병·주식교환",
+   "to": "",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2011-02-24",
+    "last": "2023-04-24",
+    "vol_pos": 0.995,
+    "gap_days_to_delist": 1,
+    "sec": 1.16
+   },
+   "naver_sisejson": {
+    "rows": 2047,
+    "first": "2015-01-02",
+    "last": "2023-04-24",
+    "vol_pos": 0.992,
+    "gap_days_to_delist": 1,
+    "sec": 1.0
+   },
+   "sise_vs_sisejson": {
+    "n": 1799,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  {
+   "code": "103130",
+   "name": "웅진에너지(2020 폐지)",
+   "market": "",
+   "delist": "2020-06-01",
+   "reason": "감사의견 의견거절 2년 계속",
+   "cat": "부실·관리종목",
+   "to": "",
+   "naver_sise": {
+    "rows": 2445,
+    "first": "2010-06-30",
+    "last": "2020-05-29",
+    "vol_pos": 0.878,
+    "gap_days_to_delist": 3,
+    "sec": 1.09
+   },
+   "naver_sisejson": {
+    "rows": 1328,
+    "first": "2015-01-02",
+    "last": "2020-05-29",
+    "vol_pos": 0.776,
+    "gap_days_to_delist": 3,
+    "sec": 1.01
+   },
+   "sise_vs_sisejson": {
+    "n": 1080,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  }
+ ],
+ "refs": {
+  "005930": {
+   "name": "삼성전자(2018 50:1 분할)",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2014-09-30",
+    "last": "2026-12-18",
+    "vol_pos": 0.999,
+    "sec": 1.53
+   },
+   "naver_sisejson": {
+    "rows": 2937,
+    "first": "2015-01-02",
+    "last": "2026-12-18",
+    "vol_pos": 0.999,
+    "sec": 1.32
+   },
+   "sise_vs_sisejson": {
+    "n": 2689,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "fdr_krx_delisting": {
+    "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  "035720": {
+   "name": "카카오(2021 5:1 분할)",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2014-09-30",
+    "last": "2026-12-18",
+    "vol_pos": 0.999,
+    "sec": 1.32
+   },
+   "naver_sisejson": {
+    "rows": 2937,
+    "first": "2015-01-02",
+    "last": "2026-12-18",
+    "vol_pos": 0.999,
+    "sec": 1.22
+   },
+   "sise_vs_sisejson": {
+    "n": 2689,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  "086520": {
+   "name": "에코프로(2024 5:1 분할)",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2014-09-30",
+    "last": "2026-12-18",
+    "vol_pos": 0.99,
+    "sec": 1.17
+   },
+   "naver_sisejson": {
+    "rows": 2937,
+    "first": "2015-01-02",
+    "last": "2026-12-18",
+    "vol_pos": 0.99,
+    "sec": 1.14
+   },
+   "sise_vs_sisejson": {
+    "n": 2689,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  "247540": {
+   "name": "에코프로비엠(무상증자)",
+   "naver_sise": {
+    "rows": 1916,
+    "first": "2019-03-05",
+    "last": "2026-12-18",
+    "vol_pos": 1.0,
+    "sec": 1.02
+   },
+   "naver_sisejson": {
+    "rows": 1916,
+    "first": "2019-03-05",
+    "last": "2026-12-18",
+    "vol_pos": 1.0,
+    "sec": 1.02
+   },
+   "sise_vs_sisejson": {
+    "n": 1916,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  "000660": {
+   "name": "SK하이닉스",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2014-09-30",
+    "last": "2026-12-18",
+    "vol_pos": 1.0,
+    "sec": 1.33
+   },
+   "naver_sisejson": {
+    "rows": 2937,
+    "first": "2015-01-02",
+    "last": "2026-12-18",
+    "vol_pos": 1.0,
+    "sec": 1.14
+   },
+   "sise_vs_sisejson": {
+    "n": 2689,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "marcap": {
+    "rows": 0
+   }
+  },
+  "006400": {
+   "name": "삼성SDI(유상증자)",
+   "naver_sise": {
+    "rows": 3000,
+    "first": "2014-09-30",
+    "last": "2026-12-18",
+    "vol_pos": 1.0,
+    "sec": 1.17
+   },
+   "naver_sisejson": {
+    "rows": 2937,
+    "first": "2015-01-02",
+    "last": "2026-12-18",
+    "vol_pos": 1.0,
+    "sec": 1.35
+   },
+   "sise_vs_sisejson": {
+    "n": 2689,
+    "match_0.5%": 1.0,
+    "median_abs": 0.0,
+    "max_abs": 0.0,
+    "first_mismatch": null,
+    "last_mismatch": null
+   },
+   "marcap": {
+    "rows": 0
+   }
+  }
+ },
+ "elapsed_sec": 200.6
+}
