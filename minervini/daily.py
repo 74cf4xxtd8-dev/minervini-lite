@@ -18,17 +18,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from minervini import collect, config as K, ftd, groups, records, report
+from minervini import alerts, collect, config as K, ftd, groups, records, report
+from minervini.alerts import FINAL_BAR_TIME, KST, LAST_SCHEDULE
 from minervini.indicators import Panel, compute
 from minervini.portfolio import max_drawdown, nav_series, replay
 from minervini.trades import arrays, c_orders, candidates_a, candidates_c
 from minervini.universe import common_stocks
 
-KST = dt.timezone(dt.timedelta(hours=9))
 PAGE_URL = "https://74cf4xxtd8-dev.github.io/trend-following/"
-LAST_SCHEDULE = "11 14 * * 1-5"   # 마지막 재시도(23:11 KST). daily.yml 마지막 cron과 같아야 함
-FINAL_BAR_TIME = dt.time(20, 5)   # 이 시각 전에는 오늘 막대가 미완성(애프터마켓 20:00 마감, 일봉은 20:00까지 누적)
 FTD_START = "2011-12-01"          # FTD 상태는 긴 기간으로 계산(검증 기준과 같은 출발점)
+MAX_LISTING_DROP = 0.02           # 대상 종목 수가 지난 처리일보다 이 비율 넘게 줄면 상장목록이 일부만 온 것으로 보고 멈춤
+MIN_LISTING_DROP = 30             # 단, 이만큼은 줄어야 한다(종목이 적을 때 몇 개 차이로 멈추지 않게. 지금 2%는 약 51개)
 
 
 def build_panel(long: pd.DataFrame) -> Panel:
@@ -237,9 +237,27 @@ def set_output(key: str, val: str):
             fh.write(f"{key}={val}\n")
 
 
+def previous_universe(ledger: Path) -> tuple[int | None, str]:
+    """지난 처리일의 대상 종목 수(summary.json)와 경고. 기록이 없으면 None.
+
+    파일이 깨져 있으면 배치를 멈추지 않고 universe.csv에서 센다. summary.json은 처리가 끝나면 새로 쓰인다.
+    """
+    f = ledger / "summary.json"
+    if not f.exists():
+        return None, ""
+    try:
+        n = json.loads(f.read_text(encoding="utf-8"))["universe"]
+        if type(n) is int and n > 0:
+            return n, ""
+    except (ValueError, KeyError, TypeError):      # 깨진 JSON·글자, 항목 없음, 객체가 아님
+        pass
+    n = sum(not left for _, left in records.read_universe(ledger).values())
+    return n or None, "지난 summary.json을 읽지 못함(" + ("대상 종목 수는 universe.csv로 비교함)" if n else "대상 종목 수가 줄었는지 확인 못 함)")
+
+
 def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str | None,
         fetch_listing=collect.listing, fetch_index=collect.index_daily, fetch_many=collect.fetch_many,
-        fetch_sectors=collect.sectors) -> dict:
+        fetch_sectors=collect.sectors, event: str | None = None) -> dict:
     lst = fetch_listing()
     cs = common_stocks(lst)
     names = dict(zip(cs["Code"], cs["Name"]))
@@ -247,17 +265,33 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
 
     last_file = ledger / "last_date.txt"
     last_done = last_file.read_text().strip() if last_file.exists() else ""
+    days = []                          # 확인한 완성된 거래일(멈춤 메시지용)
+
+    def stop(why: str) -> dict:
+        day, final = alerts.batch_day(now), schedule == LAST_SCHEDULE
+        return {"status": "data_incomplete", "message": alerts.stop_message(why, last_done, days, day, final),
+                "notify": alerts.should_notify(schedule, LAST_SCHEDULE, event), "batch_day": day}
+
     if last_done and not force:
         # 대표 종목 하나로 새 거래일이 있는지 먼저 본다(없으면 전 종목 수집을 건너뜀)
-        pc = "005930" if "005930" in codes else codes[0]
+        pc = "005930" if "005930" in codes or not codes else codes[0]
         probe = fetch_many([pc], (now - dt.timedelta(days=14)).strftime("%Y-%m-%d"))
         if pc in probe.frames and len(probe.frames[pc]):
             pd_ = [str(x)[:10] for x in probe.frames[pc].index]
             latest = pd_[-1]
             if latest == now.strftime("%Y-%m-%d") and now.time() < FINAL_BAR_TIME:
                 latest = pd_[-2] if len(pd_) > 1 else latest
+            days = [d for d in pd_ if d <= latest]
             if latest <= last_done:
                 return {"status": "already_done", "as_of": latest}
+
+    # 상장목록이 일부만 온 날 처리하면 빠진 종목의 그날 진입이 영영 사라진다(목록에서 빠진 것으로 기록되므로)
+    before, summary_warning = previous_universe(ledger)
+    drop = before - len(codes) if before else 0
+    shrunk = drop >= MIN_LISTING_DROP and drop > MAX_LISTING_DROP * before
+    if shrunk and (not force or not codes):
+        return stop(f"대상 종목 수가 {before:,}개에서 {len(codes):,}개로 줄어듦(상장목록이 일부만 온 것으로 보임. "
+                    "목록이 맞으면 daily를 force로 실행)")
 
     # 장부에 거래가 있거나 전에 대상이던 종목은 목록에서 빠져도 계속 받는다(거래·RS·게이트의 과거가 바뀌지 않게)
     old = records.read_trades(ledger)
@@ -272,19 +306,16 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
         in_ledger.setdefault(t["code"], []).append(t)
     lost = sorted(c for c in in_ledger if c in listed and (c in no_bars or records.truncated(r.frames[c], in_ledger[c])))
     if lost:
-        msg = f"장부에 있는 종목의 일봉을 받지 못함(실패·빈 표·일부만 옴): {_name_list([(c, names[c]) for c in lost])} — 오늘은 처리하지 않음"
-        return {"status": "data_incomplete", "message": msg, "notify": schedule == LAST_SCHEDULE}
+        return stop(f"장부에 있는 종목의 일봉을 받지 못함(실패·빈 표·일부만 옴): {_name_list([(c, names[c]) for c in lost])}")
     n_missing = len(no_bars & set(codes))
     if n_missing / max(1, len(codes)) > 0.02:
-        msg = f"일봉 수집 실패 {n_missing}/{len(codes)}종목 — 오늘은 처리하지 않음"
-        return {"status": "data_incomplete", "message": msg, "notify": schedule == LAST_SCHEDULE}
+        return stop(f"일봉 수집 실패 {n_missing}/{len(codes)}종목")
     p = build_panel(collect.to_long(r.frames))
     p = drop_unfinished_today(p, now)
     as_of = p.dates[-1]
     cov = coverage(p)
     if cov < K.MIN_COVERAGE:
-        msg = f"{as_of} 데이터가 {cov * 100:.0f}%만 들어옴 — 오늘은 처리하지 않음"
-        return {"status": "data_incomplete", "message": msg, "notify": schedule == LAST_SCHEDULE}
+        return stop(f"{as_of} 데이터가 {cov * 100:.0f}%만 들어옴")
 
     if as_of <= last_done and not force:
         return {"status": "already_done", "as_of": as_of}
@@ -322,6 +353,10 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
     warnings = []
     if lst.attrs.get("fallback"):
         warnings.append("종목 목록: " + lst.attrs["fallback"])
+    if summary_warning:
+        warnings.append(summary_warning)
+    if shrunk:
+        warnings.append(f"대상 종목 수가 {before:,}개에서 {len(codes):,}개로 줄었지만 force 실행이라 처리함(빠진 종목은 새로 사지 않음)")
     for acc in views:
         warnings += difference_warnings(acc, diffs[acc], left, len(no_bars))
         if nav_diffs[acc] and not any(diffs[acc].values()):      # 거래가 달라졌으면 위 경고로 충분하다
@@ -433,7 +468,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-telegram", action="store_true")
     args = ap.parse_args(argv)
     now = dt.datetime.now(KST)
-    out = run(Path(args.ledger), Path(args.site), args.force, now, os.environ.get("SCHEDULE"))
+    out = run(Path(args.ledger), Path(args.site), args.force, now, os.environ.get("SCHEDULE"),
+              event=os.environ.get("GITHUB_EVENT_NAME"))
     status = out["status"]
     print(f"status={status} as_of={out.get('as_of', '-')}")
     set_output("status", status)
@@ -455,7 +491,13 @@ def main(argv=None) -> int:
     elif status == "data_incomplete":
         print(out["message"])
         if out.get("notify") and not args.no_telegram:
-            print("telegram:", send_telegram(f"[trend-following] ⚠ {out['message']}"))
+            if alerts.already_sent(out["batch_day"]):
+                print("telegram: skipped(오늘 이미 멈춤 알림을 보냄)")
+            else:
+                sent = send_telegram(f"[trend-following] ⚠ {out['message']}")
+                print("telegram:", sent)
+                if sent == "sent(200)":
+                    print(alerts.mark_line(out["batch_day"]))
     return 0
 
 
