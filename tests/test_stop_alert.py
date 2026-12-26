@@ -299,3 +299,34 @@ def test_listing_drop_threshold(w, before, now_n, stops):
     else:
         with pytest.raises(FullFetch):
             w.batch(f"{DAY1}T20:50", WAKE, **kw)
+
+
+BROKEN = {"conflict": b'<<<<<<< HEAD\n{"universe": 80}', "empty": b"", "bytes": b"\xff\xfe{", "list": b"[]", "no_key": b"{}",
+          "null": b'{"universe": null}', "text": b'{"universe": "80"}'}
+
+
+@pytest.mark.parametrize("raw", BROKEN.values(), ids=BROKEN.keys())
+def test_broken_summary_does_not_crash_and_still_detects_a_short_listing(w, raw):
+    (w.ledger / "summary.json").write_bytes(raw)
+    msg, = w.batch(f"{DAY1}T20:50", WAKE, listed=shorter(40))              # universe.csv의 80개와 비교한다
+    assert "80개에서 40개로 줄어듦" in msg
+
+
+@pytest.mark.parametrize("has_universe", [True, False])
+def test_broken_summary_is_reported_and_rewritten(w, has_universe):
+    (w.ledger / "summary.json").write_bytes(BROKEN["conflict"])
+    if not has_universe:
+        (w.ledger / "universe.csv").unlink()
+    msg, = w.batch(f"{DAY1}T20:50", WAKE)
+    assert "status=processed" in w.out
+    assert "summary.json을 읽지 못함" in msg and ("universe.csv로 비교함" if has_universe else "확인 못 함") in msg
+    assert json.loads((w.ledger / "summary.json").read_text(encoding="utf-8"))["universe"] == len(FRAMES)
+    msg, = w.batch(f"{DAY2}T20:50", WAKE)
+    assert "summary.json" not in msg                                       # 다음 날에는 경고가 없다
+
+
+def test_universe_file_count_leaves_out_stocks_that_already_left(w):
+    w.batch(f"{DAY1}T20:50", WAKE, listed=shorter(10))
+    (w.ledger / "summary.json").write_bytes(b"{")
+    msg, = w.batch(f"{DAY2}T20:50", WAKE, listed=shorter(45))
+    assert "70개에서 35개로 줄어듦" in msg

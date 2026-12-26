@@ -237,10 +237,22 @@ def set_output(key: str, val: str):
             fh.write(f"{key}={val}\n")
 
 
-def previous_universe(ledger: Path) -> int | None:
-    """지난 처리일의 대상 종목 수(summary.json). 기록이 없으면 None."""
+def previous_universe(ledger: Path) -> tuple[int | None, str]:
+    """지난 처리일의 대상 종목 수(summary.json)와 경고. 기록이 없으면 None.
+
+    파일이 깨져 있으면 배치를 멈추지 않고 universe.csv에서 센다. summary.json은 처리가 끝나면 새로 쓰인다.
+    """
     f = ledger / "summary.json"
-    return json.loads(f.read_text(encoding="utf-8")).get("universe") if f.exists() else None
+    if not f.exists():
+        return None, ""
+    try:
+        n = json.loads(f.read_text(encoding="utf-8"))["universe"]
+        if type(n) is int and n > 0:
+            return n, ""
+    except (ValueError, KeyError, TypeError):      # 깨진 JSON·글자, 항목 없음, 객체가 아님
+        pass
+    n = sum(not left for _, left in records.read_universe(ledger).values())
+    return n or None, "지난 summary.json을 읽지 못함(" + ("대상 종목 수는 universe.csv로 비교함)" if n else "대상 종목 수가 줄었는지 확인 못 함)")
 
 
 def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str | None,
@@ -274,7 +286,7 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
                 return {"status": "already_done", "as_of": latest}
 
     # 상장목록이 일부만 온 날 처리하면 빠진 종목의 그날 진입이 영영 사라진다(목록에서 빠진 것으로 기록되므로)
-    before = previous_universe(ledger)
+    before, summary_warning = previous_universe(ledger)
     drop = before - len(codes) if before else 0
     shrunk = drop >= MIN_LISTING_DROP and drop > MAX_LISTING_DROP * before
     if shrunk and (not force or not codes):
@@ -341,6 +353,8 @@ def run(ledger: Path, site: Path, force: bool, now: dt.datetime, schedule: str |
     warnings = []
     if lst.attrs.get("fallback"):
         warnings.append("종목 목록: " + lst.attrs["fallback"])
+    if summary_warning:
+        warnings.append(summary_warning)
     if shrunk:
         warnings.append(f"대상 종목 수가 {before:,}개에서 {len(codes):,}개로 줄었지만 force 실행이라 처리함(빠진 종목은 새로 사지 않음)")
     for acc in views:
