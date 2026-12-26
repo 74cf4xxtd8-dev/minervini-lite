@@ -235,6 +235,13 @@ def test_message_when_nothing_can_be_fetched(w):
 def test_message_when_recalculating_a_processed_day(w):
     msg, = w.batch(f"{DAY0}T21:30", WAKE, fail=(w.held,), args=["--force"])
     assert f"멈춘 날짜 {DAY0}(이미 처리한 날의 재계산)" in msg
+    assert "회차가 다시 시도" not in msg and "풀리면 요약이 옴" not in msg and "force로 다시 실행" in msg
+    assert not w.batch(f"{DAY0}T23:11", LAST) and "status=already_done" in w.out      # 다음 회차는 실제로 건너뛴다
+
+
+def test_forced_run_on_an_unprocessed_day_still_promises_a_retry(w):
+    msg, = w.batch(f"{DAY1}T20:50", WAKE, fail=(w.held,), args=["--force"])
+    assert "다음 회차가 다시 시도(풀리면 요약이 옴)" in msg and "force로 다시 실행" not in msg
 
 
 @pytest.mark.parametrize("at, day", [("2026-12-24T20:04", "2026-12-23"), ("2026-12-24T20:05", "2026-12-24"),

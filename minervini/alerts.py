@@ -37,8 +37,11 @@ def stop_message(why: str, last_done: str, trading_days: list[str], day: str, fi
         stopped = f"{last_done}(이미 처리한 날의 재계산)"
     else:
         stopped = f"{day}(휴장일인지 확인 못 함)"
-    retry = "다음 평일 저녁 회차가 다시 시도" if final else "다음 회차가 다시 시도"
-    return f"장부 멈춤: {why}\n마지막 처리일 {last_done or '없음'} · 멈춘 날짜 {stopped}\n{retry}(풀리면 요약이 옴)"
+    if not new and day <= last_done:               # 새 거래일이 생길 때까지 회차는 already_done으로 끝난다
+        retry = "장부는 그대로임. 새 거래일이 생길 때까지 회차는 건너뜀(그때 전체를 다시 계산). 바로 하려면 daily를 force로 다시 실행"
+    else:
+        retry = ("다음 평일 저녁 회차가 다시 시도" if final else "다음 회차가 다시 시도") + "(풀리면 요약이 옴)"
+    return f"장부 멈춤: {why}\n마지막 처리일 {last_done or '없음'} · 멈춘 날짜 {stopped}\n{retry}"
 
 
 def mark_line(day: str) -> str:
