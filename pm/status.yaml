@@ -19,7 +19,6 @@ next_milestones:
   - {id: C4, title: "기존 PC 봇 중지·기존 저장소 보관", due: 2026-12-20, status: done}
   - {id: C5, title: "모의 3개월 보고", due: 2027-03-05, status: planned}
 this_week:
-  - {task: "휴장일(12-25) 실행이 새 기록 없이 건너뛰었는지 확인", who: agent, when: "12-26 오전"}
   - {task: "장부 누락 방지(PR #36)·멈춤 알림(PR #38) 병합 뒤 첫 배치 확인", who: agent, when: "12-28 밤"}
   - {task: "옛 PC 봇 폴더 삭제 (새 봇 정상 확인 뒤, 되돌릴 수 없음)", who: owner, when: "12-29경"}
   - {task: "Telegram 저녁 요약 수신 확인", who: owner, when: "평일 저녁"}
@@ -35,7 +34,7 @@ decisions_recent:
 blocked: []
 risks_top:
   - {id: R-01, note: "GitHub 예약 실행 지연 (12-11 예약분도 다음 날 낮에 시작) → 깨우기 작업이 실제 처리 담당(T-13). 12-15 깨우기는 Claude 사용 한도 초과로 실패(그날은 늦게 돈 GitHub 예약 실행이 처리)"}
-  - {id: R-03, note: "생존편향: 백테스트 기대치가 높게 나옴 (R1 전까지). H-01 시험상 비용 0.45%면 CAGR 약 -2%p"}
+  - {id: R-03, note: "생존편향: 백테스트 기대치가 높게 나올 수 있음 (R1 시험은 끝남, 반영안 PR #40은 확정 전). H-01 시험상 비용 0.45%면 CAGR 약 -2%p"}
   - {id: R-02, note: "비공식 데이터 출처 변경 (12-02 상장목록 캐시 지연으로 3회 실패, PR #6으로 대응)"}
 links:
   todo: ToDo.md
