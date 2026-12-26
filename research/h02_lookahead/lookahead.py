@@ -15,6 +15,8 @@ from minervini import indicators, portfolio, trades
 from minervini.indicators import Panel
 
 DAYS, CODES, START = 620, 160, 330
+CUTS = range(START + 5, DAYS, 23)
+LAST = CUTS[-1]          # 이 날 앞까지만 비교에 들어간다
 
 
 def panel(seed: int) -> Panel:
@@ -119,11 +121,11 @@ def main() -> int:
     for seed in range(4):
         p = panel(seed)
         full = everything(p)
-        g = full["features"].gate_open.iloc[START:]
+        g = full["features"].gate_open.iloc[START:LAST]
         totals["gate_open"] += int(g.sum()); totals["gate_closed"] += int((~g).sum())
         for acc in "AC":
-            totals[acc] += sum(t.entry_idx >= START for t in full[acc][0]); totals[acc + "_taken"] += len(full[acc][1].positions)
-        for n in range(START + 5, DAYS, 23):
+            totals[acc] += sum(START <= t.entry_idx < LAST for t in full[acc][0]); totals[acc + "_taken"] += sum(x.trade.entry_idx < LAST for x in full[acc][1].positions)
+        for n in CUTS:
             totals["cuts"] += 1
             bad = differences(full, everything(cut(p, n)), n)
             if bad:
@@ -135,8 +137,8 @@ def main() -> int:
     for kind in ("내일 피봇", "내일 게이트", "전체 기간 순위"):
         c = leaky(kind)
         full = everything(p, c)
-        hit = [n for n in range(START + 5, DAYS, 23) if differences(full, everything(cut(p, n), c), n)]
-        print(f"일부러 섞은 잘못 '{kind}': {len(hit)}/{len(range(START + 5, DAYS, 23))}곳에서 잡음")
+        hit = [n for n in CUTS if differences(full, everything(cut(p, n), c), n)]
+        print(f"일부러 섞은 잘못 '{kind}': {len(hit)}/{len(CUTS)}곳에서 잡음")
         failed += not hit
     return failed
 
